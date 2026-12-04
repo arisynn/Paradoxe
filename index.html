@@ -920,9 +920,9 @@
                         <div class="text-[11px] font-extrabold flex items-center gap-2" style="color: var(--ink-secondary)">
                             <span>Lv.<strong id="highest-lvl-display" style="color: var(--c2-deep)">1</strong></span>
                             <span>·</span>
-                            <span>⭐ <strong id="total-stars-display" style="color: var(--c4-deep)">0</strong></span>
+                            <span class="inline-flex items-center gap-0.5"><svg class="w-3.5 h-3.5" style="color: var(--c4)" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><strong id="total-stars-display" style="color: var(--c4-deep)">0</strong></span>
                             <span>·</span>
-                            <span>👟 <strong id="total-steps-display">0</strong></span>
+                            <span class="inline-flex items-center gap-0.5"><svg class="w-3.5 h-3.5" style="color: var(--ink-muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg><strong id="total-steps-display">0</strong></span>
                         </div>
                     </div>
                 </div>
@@ -934,10 +934,12 @@
             <!-- 2-Mode Switcher: Paradox 8-Arah + Cermin Slide -->
             <div class="mode-switcher" role="tablist" aria-label="Pilih Mode Permainan">
                 <button id="mode-tab-paradox" type="button" onclick="selectGameMode('paradox')" class="mode-tab active">
-                    <span>✦</span><span>Paradox 8-Arah</span>
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--lavender)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+                    <span>Klasik 8-Arah</span>
                 </button>
                 <button id="mode-tab-mirror" type="button" onclick="selectGameMode('mirror')" class="mode-tab">
-                    <span>🪞</span><span>Cermin Slide</span>
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--c1)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="2" stroke-width="2.2"/><rect x="4" y="14" width="16" height="7" rx="2" stroke-width="2.2" stroke="var(--c2)"/></svg>
+                    <span>Mode Cermin</span>
                 </button>
             </div>
 
@@ -1006,7 +1008,7 @@
             </div>
 
             <button onclick="startGame(true)" class="btn-tactile btn-primary-play w-full py-4 rounded-2xl text-lg tracking-wide">
-                ✨ RAKIT & MAIN SEKARANG
+                RAKIT &amp; MAIN SEKARANG
             </button>
         </div>
     </div>
@@ -1111,8 +1113,9 @@
             </button>
 
             <div class="text-center min-w-0 flex-1">
-                <div class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block whitespace-nowrap" style="background: var(--c1-soft); color: var(--c1-deep)">
-                    🪞 CERMIN HARDCORE
+                <div class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap" style="background: var(--c1-soft); color: var(--c1-deep)">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="2" stroke-width="2.4"/><rect x="4" y="14" width="16" height="7" rx="2" stroke-width="2.4"/></svg>
+                    <span>MODE CERMIN · ICE-SLIDE</span>
                 </div>
                 <div class="font-display text-[21px] font-bold leading-tight" style="color: var(--ink-primary)">
                     LEVEL <span id="mirror-lvl-display" style="color: var(--c2)">1</span>
@@ -1184,13 +1187,15 @@
         <div class="w-full max-w-[356px] flex flex-col gap-2">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-xl font-display text-[11px] font-bold uppercase tracking-wider" style="background: var(--c4-soft); color: var(--c4-deep)">
-                        ✨ TUTORIAL INTERAKTIF
+                    <span class="px-2.5 py-1 rounded-xl font-display text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1" style="background: var(--c4-soft); color: var(--c4-deep)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>TUTORIAL INTERAKTIF</span>
                     </span>
                     <span id="tut-step-display" class="font-display text-sm font-bold" style="color: var(--c2-deep)">1/6</span>
                 </div>
-                <button onclick="stopTutorial()" class="btn-glass px-3 py-1.5 rounded-xl font-display text-xs font-bold" style="color: var(--ink-secondary)">
-                    Tutup ✕
+                <button onclick="stopTutorial()" class="btn-glass px-3 py-1.5 rounded-xl font-display text-xs font-bold inline-flex items-center gap-1" style="color: var(--ink-secondary)">
+                    <span>Tutup</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <!-- Animated Progress Stepper -->
@@ -1253,7 +1258,7 @@
                 <div class="text-left">
                     <div class="flex items-center gap-2">
                         <h2 class="font-display text-2xl font-bold leading-none" style="color: var(--ink-primary)">Pilih Level</h2>
-                        <span id="modal-total-stars" class="px-2 py-0.5 rounded-lg text-[11px] font-black" style="background: var(--c4-soft); color: var(--c4-deep)">⭐ 0</span>
+                        <span id="modal-total-stars" class="px-2 py-0.5 rounded-lg text-[11px] font-black inline-flex items-center gap-1" style="background: var(--c4-soft); color: var(--c4-deep)"></span>
                     </div>
                     <p class="text-[11px] font-bold mt-0.5" style="color: var(--ink-secondary)">8 Arsitektur &amp; 7 Aturan Paradox</p>
                 </div>
@@ -1263,10 +1268,10 @@
             </div>
             <div id="level-grid" class="grid grid-cols-4 gap-2.5 mb-4"></div>
             <div id="forge-unlock-alert" class="hidden rounded-2xl p-3 mb-1" style="background: var(--c2-soft); color: var(--c2-deep)">
-                <p class="text-xs font-extrabold">🧪 Paradox Lab (Mode Kustom) terbuka di Level 10!</p>
+                <p class="text-xs font-extrabold">Paradox Lab (Mode Kustom) terbuka di Level 10!</p>
             </div>
             <button id="forge-access-btn" onclick="openForge()" class="hidden btn-tactile btn-primary-play w-full py-3 rounded-2xl text-sm">
-                🧪 BUKA PARADOX LAB
+                BUKA PARADOX LAB
             </button>
         </div>
     </div>
@@ -1279,7 +1284,7 @@
             <div id="modal-sunburst" class="victory-sunburst hidden" aria-hidden="true"></div>
             <div class="relative z-10">
                 <div id="perfect-badge" class="hidden inline-block mb-2 text-[10px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full shadow-sm" style="background: var(--c4-soft); color: var(--c4-deep); border: 1.5px solid #F3CC74">
-                    ✨ SEMPURNA · SESUAI PAR
+                    SEMPURNA · SESUAI PAR
                 </div>
                 <div id="stars-container" class="flex justify-center gap-2 mb-3 opacity-0 transition-opacity"></div>
                 <h2 id="modal-title" class="font-display text-3xl font-bold mb-1.5"></h2>
@@ -1369,7 +1374,7 @@
                         ${avatarHtml}
                         <div class="min-w-0">
                             <div class="font-extrabold text-[12px] leading-tight truncate max-w-[130px]" style="color: var(--ink-primary)">${safeName}${shameTag}</div>
-                            <div class="text-[10px] font-bold" style="color: var(--ink-muted)">⭐ ${p.totalStars || 0} · 👟 ${p.totalSteps || 0}</div>
+                            <div class="text-[10px] font-bold flex items-center gap-1.5" style="color: var(--ink-muted)"><span class="inline-flex items-center gap-0.5"><svg class="w-3 h-3" style="color:var(--c4)" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>${p.totalStars || 0}</span><span>·</span><span>${p.totalSteps || 0} langkah</span></div>
                         </div>
                     </div>
                     <span class="font-display font-bold text-[11px] px-2.5 py-1 rounded-xl shrink-0" style="background: var(--c2-soft); color: var(--c2-deep)">Lv.${p.level}</span>
@@ -1513,14 +1518,14 @@
             const label = document.getElementById('cta-play-label');
             if (tabP) tabP.classList.toggle('active', selectedGameMode === 'paradox');
             if (tabM) tabM.classList.toggle('active', selectedGameMode === 'mirror');
-            if (sub) sub.innerText = selectedGameMode === 'mirror' ? 'Dual-Board Ice-Slide · Hardcore' : '8-Direction Logic Puzzle';
+            if (sub) sub.innerText = selectedGameMode === 'mirror' ? 'Mode Cermin · Dual-Board Ice-Slide' : 'Mode Klasik · 8-Direction Puzzle';
             if (cta) {
                 cta.classList.toggle('btn-primary-play', selectedGameMode === 'paradox');
                 cta.classList.toggle('btn-primary-mirror', selectedGameMode === 'mirror');
             }
             if (label) {
                 label.innerHTML = selectedGameMode === 'mirror'
-                    ? `MAIN CERMIN LV.<span id="cta-lvl-num">${window.mirrorHighestLvl}</span>`
+                    ? `MAIN MODE CERMIN · LV.<span id="cta-lvl-num">${window.mirrorHighestLvl}</span>`
                     : `MAIN LEVEL <span id="cta-lvl-num">${window.highestLvl}</span>`;
             }
         }
@@ -1618,8 +1623,9 @@
             const isMirror = selectedGameMode === 'mirror';
             const high = isMirror ? window.mirrorHighestLvl : window.highestLvl;
             const comp = isMirror ? window.mirrorCompletedLevels : window.completedLevels;
+            const starMiniSvg = `<svg class="w-2.5 h-2.5 inline-block" style="color:#EAB653" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
             const elModStars = document.getElementById('modal-total-stars');
-            if (elModStars) elModStars.innerText = `⭐ ${window.totalStars || 0}`;
+            if (elModStars) elModStars.innerHTML = `<svg class="w-3.5 h-3.5" style="color:var(--c4)" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span>${window.totalStars || 0}</span>`;
             const grid = document.getElementById('level-grid');
             grid.innerHTML = '';
             let maxDisplay = Math.max(12, Math.ceil(high / 4) * 4);
@@ -1628,7 +1634,7 @@
                 if (i <= high) {
                     btn.className = `level-btn unlocked relative${i === high ? ' current' : ''}`;
                     const stars = comp[i]?.stars || 0;
-                    btn.innerHTML = `<span>${i}</span>${stars > 0 ? `<span class="absolute bottom-1 text-[8px] leading-none">${'⭐'.repeat(stars)}</span>` : ''}`;
+                    btn.innerHTML = `<span>${i}</span>${stars > 0 ? `<span class="absolute bottom-1 flex items-center gap-0.5">${starMiniSvg.repeat(stars)}</span>` : ''}`;
                     btn.onclick = () => {
                         window.closeLevelSelect();
                         if (isMirror) window.startMirrorLevel(i);
@@ -1797,7 +1803,7 @@
                 let inner = document.createElement('div');
                 inner.className = type === 'entity' ? `inner c${index}` : `t-inner tc${index}`;
                 if(type === 'entity') {
-                    inner.innerHTML = `${ARROW_SVG}<span class="target-lock-dot">✓</span>`;
+                    inner.innerHTML = `${ARROW_SVG}<span class="target-lock-dot"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6" d="M5 13l4 4L19 7"/></svg></span>`;
                     inner.querySelector('.arrow-icon').style.transform = `rotate(${obj.angle}deg)`;
                 }
                 wrapper.appendChild(inner);
@@ -2132,7 +2138,7 @@
                 window.jorjiShareScore(lvl, currentStarsGained);
                 return;
             }
-            const textToShare = `Saya baru tembus Level ${lvl} (${currentStarsGained}⭐) di Pastel Paradox! Berani adu otak?`;
+            const textToShare = `Saya baru tembus Level ${lvl} (${currentStarsGained} Bintang) di Pastel Paradox! Berani adu otak?`;
             navigator.clipboard?.writeText(textToShare).then(() => window.showToast("Teks disalin!"));
         };
 
@@ -2229,7 +2235,7 @@
                     dx: 0, dy: -1,
                     title: '5. Arahkan ke Lingkaran Target',
                     dirLabel: 'SWIPE ATAS ↑',
-                    desc: 'Cocokkan warna setiap blok ke lingkaran targetnya. Saat pas di target, blok akan menyala dengan tanda centang ✓!'
+                    desc: 'Cocokkan warna setiap blok ke lingkaran targetnya. Saat pas di target, blok akan menyala terkunci!'
                 },
                 {
                     dx: 1, dy: 1,
@@ -2315,7 +2321,7 @@
             } else {
                 localStorage.setItem('pastel_tut_done_v2', '1');
                 document.getElementById('tut-step-display').innerText = 'SELESAI!';
-                badge.innerText = '🎉 Kamu Sudah Menguasai Paradox!';
+                badge.innerText = 'Kamu Sudah Menguasai Paradox!';
                 dirLabel.classList.add('hidden');
                 desc.innerText = 'Siap menaklukkan 8 arsitektur papan & 7 aturan gerak 8-arah? Mulai petualanganmu sekarang!';
                 nextText.innerText = 'MULAI MAIN SEKARANG ▶';
@@ -2380,7 +2386,7 @@
                 const inner = document.createElement('div');
                 inner.className = type === 'entity' ? `inner c${colorIdx}` : `t-inner tc${colorIdx}`;
                 if (type === 'entity') {
-                    inner.innerHTML = `${ARROW_SVG}<span class="target-lock-dot">✓</span>`;
+                    inner.innerHTML = `${ARROW_SVG}<span class="target-lock-dot"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6" d="M5 13l4 4L19 7"/></svg></span>`;
                     inner.querySelector('.arrow-icon').style.transform = `rotate(${obj.angle || 0}deg)`;
                 }
                 w.appendChild(inner);
@@ -2420,7 +2426,9 @@
             }
             if (elHintBtn) {
                 const bal = Math.max(0, Number(window.hintBalance || 0));
-                elHintBtn.innerHTML = `💡 HINT <span id="mirror-hint-count" class="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full ${bal > 0 ? 'bg-[#EC7D74]' : 'bg-[#B4AC9E]'} text-white text-[10px]">${bal}</span>`;
+                const iconLock = `<svg class="svg-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
+                const iconBulb = `<svg class="svg-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>`;
+                elHintBtn.innerHTML = `${bal > 0 ? iconBulb : iconLock}HINT <span id="mirror-hint-count" class="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full ${bal > 0 ? 'bg-[#EC7D74]' : 'bg-[#B4AC9E]'} text-white text-[10px]">${bal}</span>`;
                 elHintBtn.style.opacity = bal === 0 ? '0.68' : '1';
                 elHintBtn.style.color = bal === 0 ? 'var(--ink-muted)' : 'var(--c1-deep)';
             }
@@ -2473,7 +2481,7 @@
 
         window.showMirrorGuide = function() {
             SFX.click();
-            window.showToast('🪞 Swipe 4-arah: blok meluncur sampai tembok! Papan bawah bergerak TERBALIK dari papan atas.');
+            window.showToast('Swipe 4-arah: blok meluncur sampai tembok! Papan bawah bergerak TERBALIK dari papan atas.');
         };
 
         window.mirrorShowHint = function() {
@@ -2509,7 +2517,7 @@
             const bDom = document.getElementById('mbot-entity-0');
             if (tDom) tDom.querySelector('.arrow-icon').style.transform = `rotate(${topAng}deg)`;
             if (bDom) bDom.querySelector('.arrow-icon').style.transform = `rotate(${botAng}deg)`;
-            window.showToast(`💡 Hint Cermin: Swipe ${dirName}`);
+            window.showToast(`Hint Cermin: Swipe ${dirName}`);
         };
 
         function mirrorMove(dx, dy) {
@@ -2604,11 +2612,11 @@
                 sc.innerHTML = [0, 1, 2].map(i => starSvg(i < stars, i)).join('');
                 sc.style.opacity = 1;
 
-                t.innerText = 'CERMIN TEMBUS!';
+                t.innerText = 'BRILIAN!';
                 t.style.color = 'var(--c2-deep)';
-                d.innerText = `Luar biasa! Dual-Board Cermin Level ${mirrorLvl} tuntas tepat ${mirrorConfig.minSteps} langkah!`;
+                d.innerText = `Mode Cermin Level ${mirrorLvl} tuntas tepat ${mirrorConfig.minSteps} langkah!`;
 
-                b.innerText = 'CERMIN BERIKUTNYA ▶';
+                b.innerText = 'LEVEL BERIKUTNYA';
                 b.style.background = 'linear-gradient(135deg, #EC7D74, #6298EE)';
                 b.style.boxShadow = '0 4px 0 #3E6BB8';
                 b.onclick = () => { window.startMirrorLevel(mirrorLvl + 1); };

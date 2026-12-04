@@ -186,7 +186,7 @@ window.jorjiGoHub = function (tab = 'arcade') {
 window.jorjiShareScore = function (lvl, stars) {
   const url = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=paradoxe`;
   const name = eco.user?.displayName || window.playerName || 'Aku';
-  const text = `${name} baru aja tembus Level ${lvl} (${stars}⭐) di Pastel Paradox! Berani adu otak?`;
+  const text = `${name} baru aja tembus Level ${lvl} (${stars} Bintang) di Pastel Paradox! Berani adu otak?`;
 
   if (eco.tg?.openTelegramLink) {
     const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
