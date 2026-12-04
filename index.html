@@ -4,10 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pastel Paradox - The Queen's Move</title>
+    <title>Pastel Paradox · JorjiGame</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <script type="module" src="/src/jorji-bridge.js"></script>
     <style>
         :root {
             --c1: #ff758f; --c1-light: #ff9eb1;
@@ -88,6 +90,13 @@
         }
         .tutorial-btn:hover { background: white; transform: scale(1.05); box-shadow: 0 15px 25px rgba(115, 164, 245, 0.2); }
         .tutorial-btn:active { transform: scale(0.95); }
+
+        .hub-back-btn {
+            position: fixed; top: 1.5rem; left: 1.5rem; height: 3rem; padding: 0 1.1rem; border-radius: 999px; background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(8px); border: 2px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.05); display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 900; color: #475569; transition: all 0.25s; z-index: 50; cursor: pointer;
+        }
+        .hub-back-btn.hidden { display: none; }
+        .hub-back-btn:hover { background: white; transform: scale(1.04); color: #73a4f5; }
+        .hub-back-btn:active { transform: scale(0.95); }
         
         .tut-dialog { cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; }
         .tut-dialog:active { transform: scale(0.97); }
@@ -115,6 +124,7 @@
     <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
+    <button id="hub-back-btn" onclick="window.jorjiGoHub && window.jorjiGoHub('arcade')" class="hub-back-btn hidden">◀ Hub</button>
     <button id="tutorial-btn" onclick="startTutorial()" class="tutorial-btn">?</button>
 
     <!-- Main Menu Screen -->
@@ -137,8 +147,11 @@
         </div>
         
         <div class="mt-4 text-center">
-            <p class="text-xs text-gray-400 font-bold">Pemain: <span id="player-name-display" class="text-gray-700">Kamu</span></p>
-            <div class="flex justify-center gap-3 mt-1 text-[10px] font-black text-gray-400">
+            <div class="inline-flex items-center justify-center gap-2 bg-white/75 backdrop-blur-sm border border-white rounded-full px-3 py-1 shadow-sm">
+                <img id="player-avatar-img" class="hidden w-5 h-5 rounded-full object-cover border border-white shadow-sm" alt="" />
+                <p class="text-xs text-gray-500 font-bold">Pemain: <span id="player-name-display" class="text-gray-800 font-black">Kamu</span></p>
+            </div>
+            <div class="flex justify-center gap-3 mt-1.5 text-[10px] font-black text-gray-400">
                 <span>LVL <span id="highest-lvl-display" class="text-[#73a4f5]">1</span></span>
                 <span>⭐ <span id="total-stars-display" class="text-[#ffd166]">0</span></span>
                 <span>👟 <span id="total-steps-display" class="text-gray-500">0</span></span>
@@ -321,51 +334,41 @@
     <!-- MAIN GAME LOGIC -->
     <script>
         // =========================================================================
-        // ☁️ API BACKEND LOGIC (SUPABASE)
+        // ☁️ UNIFIED JORJIGAME CLOUD BRIDGE (SUPABASE)
         // =========================================================================
-        
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         window.fetchLeaderboard = async () => {
-            const lbList = document.getElementById('leaderboard-list');
+            if (!window.jorjiFetchLeaderboard) return;
             try {
-                const res = await fetch('/api/leaderboard');
-                if(res.ok) {
-                    const players = await res.json();
-                    renderLeaderboardUI(players);
-                } else {
-                    throw new Error("Bad response");
-                }
+                const players = await window.jorjiFetchLeaderboard();
+                renderLeaderboardUI(players);
             } catch(e) {
-                console.warn("Gagal memuat leaderboard (mungkin API belum di-deploy). Menampilkan demo data.");
-                renderLeaderboardUI([
-                    { name: "DemoPlayer1", level: 15, totalStars: 45, totalSteps: 120, totalHints: 0 },
-                    { name: "ProGamer", level: 12, totalStars: 36, totalSteps: 98, totalHints: 2 }
-                ]);
+                console.warn("Gagal memuat leaderboard Supabase:", e);
+                const lbList = document.getElementById('leaderboard-list');
+                if (lbList) lbList.innerHTML = `<div class="text-center text-xs text-gray-400 font-bold py-2">Klasemen offline sementara.</div>`;
             }
         };
 
         window.syncScoreToCloud = async () => {
-            if(!window.playerId || !window.playerPin) return;
+            if (!window.jorjiSyncProgress) return;
             try {
-                await fetch('/api/submit-score', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        playerId: window.playerId,
-                        name: window.playerName,
-                        pin: window.playerPin,
-                        level: window.highestLvl,
-                        steps: window.totalSteps,
-                        stars: window.totalStars,
-                        hintsUsed: window.totalHints,
-                        hintBalance: window.hintBalance
-                    })
+                await window.jorjiSyncProgress({
+                    level: window.highestLvl,
+                    steps: window.totalSteps,
+                    stars: window.totalStars,
+                    hintsUsed: window.totalHints,
+                    hintBalance: window.hintBalance,
+                    completedLevels: window.completedLevels || {}
                 });
-            } catch(e) { console.warn("Gagal sync ke server cloud:", e); }
+            } catch(e) { console.warn("Gagal sync ke JorjiGame cloud:", e); }
         };
 
         function renderLeaderboardUI(players) {
             const lbList = document.getElementById('leaderboard-list');
-            if(!players || players.length === 0) { lbList.innerHTML = `<div class="text-center text-xs text-gray-400 font-bold py-2">Belum ada pemain!</div>`; return; }
+            if(!players || players.length === 0) { lbList.innerHTML = `<div class="text-center text-xs text-gray-400 font-bold py-2">Jadilah yang pertama di klasemen!</div>`; return; }
             
             let avgHints = players.reduce((acc, p) => acc + (p.totalHints || 0), 0) / (players.length || 1);
 
@@ -373,15 +376,20 @@
                 let isShame = p.totalHints > 5 && p.totalHints > avgHints * 1.5;
                 let shameTag = isShame ? `<span class="ml-1 text-[8px] bg-red-100 text-red-600 px-1 py-0.5 rounded border border-red-200">🤡 Modal Hint</span>` : '';
                 let boxClass = isShame ? 'border-red-300 bg-red-50/50' : 'border-white/40 bg-white/50';
+                let safeName = escapeHtml(p.name || 'Player');
+                let avatarHtml = p.avatarUrl
+                    ? `<img src="${escapeHtml(p.avatarUrl)}" alt="" class="w-5 h-5 rounded-full object-cover border border-white shadow-sm shrink-0" />`
+                    : `<span class="w-5 h-5 rounded-full bg-blue-100 text-[#73a4f5] text-[10px] font-black flex items-center justify-center shrink-0">${safeName.charAt(0).toUpperCase()}</span>`;
                 
                 return `
                 <div class="flex flex-col gap-1 ${boxClass} p-2 rounded-xl border">
                     <div class="flex justify-between items-center">
-                        <div class="flex items-center gap-2">
-                            <span class="font-black ${i===0 ? 'text-[#ffd166]' : i===1 ? 'text-gray-400' : i===2 ? 'text-[#ff9eb1]' : 'text-gray-300'} text-sm w-4 text-center">${i+1}</span>
-                            <span class="font-bold text-xs text-gray-700 truncate max-w-[120px]">${p.name} ${shameTag}</span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-black ${i===0 ? 'text-[#ffd166]' : i===1 ? 'text-gray-400' : i===2 ? 'text-[#ff9eb1]' : 'text-gray-300'} text-sm w-4 text-center shrink-0">${i+1}</span>
+                            ${avatarHtml}
+                            <span class="font-bold text-xs text-gray-700 truncate max-w-[120px]">${safeName} ${shameTag}</span>
                         </div>
-                        <span class="font-black text-[10px] bg-white px-2 py-1 rounded-md text-[#73a4f5] shadow-sm">Lvl ${p.level}</span>
+                        <span class="font-black text-[10px] bg-white px-2 py-1 rounded-md text-[#73a4f5] shadow-sm shrink-0">Lvl ${p.level}</span>
                     </div>
                     <div class="flex justify-between text-[10px] text-gray-400 font-bold px-7">
                         <span>⭐ ${p.totalStars || 0}</span>
@@ -434,6 +442,7 @@
             document.getElementById('total-stars-display').innerText = window.totalStars;
             document.getElementById('total-steps-display').innerText = window.totalSteps;
         }
+        window.updateMenuStats = updateMenuStats;
         updateMenuStats();
 
         function saveLocalAccount() {
@@ -444,6 +453,7 @@
                 totalHints: window.totalHints, hintBalance: window.hintBalance
             }));
         }
+        window.saveLocalAccount = saveLocalAccount;
 
         const RULES = {
             normal: { name: "Normal (Lurus)", calc: (dx, dy) => ({x: dx, y: dy}) },
@@ -497,13 +507,17 @@
         window.switchScreen = function(sn) {
             Object.values(screens).forEach(s => s.classList.add('hidden-screen')); screens[sn].classList.remove('hidden-screen');
             const tb = document.getElementById('tutorial-btn'); if (tb) tb.classList.toggle('hidden', sn !== 'menu');
+            const hb = document.getElementById('hub-back-btn'); if (hb) hb.classList.toggle('hidden', sn !== 'menu' || !window.__JORJI_ECO__?.launchedFromHub);
+            if (window.jorjiBindBackButton) window.jorjiBindBackButton(sn);
             updateMenuStats();
             if (sn === 'menu') window.fetchLeaderboard();
         };
 
         window.promptName = function(callback) {
-            if (window.playerName && window.playerPin) { callback(); } 
-            else { document.getElementById('name-modal').classList.add('active'); window.pendingAction = callback; }
+            if (!window.playerName) window.playerName = window.__JORJI_ECO__?.user?.displayName || 'Player';
+            if (!window.playerId) window.playerId = window.__JORJI_ECO__?.hubKey || 'jorji_player';
+            if (!window.playerPin) window.playerPin = '0000';
+            callback();
         };
 
         window.submitName = async function() {
@@ -863,10 +877,7 @@
                 if(starsUsed.hint) window.totalHints++;
 
                 saveLocalAccount();
-                
-                if (isNewRecord || lvl >= window.highestLvl) {
-                    if (window.syncScoreToCloud) window.syncScoreToCloud();
-                }
+                if (window.syncScoreToCloud) window.syncScoreToCloud();
             }
             confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 }, colors: COLORS });
             setTimeout(() => showModal('win'), 500);
@@ -903,8 +914,12 @@
 
         window.shareScore = function() {
             SFX.click();
-            const textToShare = `Menyala Abangku! 🔥\nSaya tembus Level ${lvl} di Pastel Paradox dengan ${currentStarsGained} Bintang. Otakmu sanggup ngalahin @${window.playerName}? 😎`;
-            try { document.execCommand('copy'); navigator.clipboard.writeText(textToShare).then(() => window.showToast("Teks disalin! Silakan paste ke Chat temanmu.")).catch(() => window.showToast("Gagal menyalin, perangkat tidak mendukung.")); } 
+            if (window.jorjiShareScore) {
+                window.jorjiShareScore(lvl, currentStarsGained);
+                return;
+            }
+            const textToShare = `Menyala Abangku! 🔥\nSaya tembus Level ${lvl} di Pastel Paradox dengan ${currentStarsGained} Bintang. Otakmu sanggup ngalahin ${window.playerName}? 😎`;
+            try { navigator.clipboard?.writeText(textToShare).then(() => window.showToast("Teks disalin! Silakan paste ke Chat temanmu.")); } 
             catch(err) { window.showToast("Teks berhasil disalin!"); }
         }
 
@@ -956,7 +971,7 @@
             overlay.classList.remove('hidden'); setTimeout(() => { arrow.style.opacity = 1; }, 10);
             clearTimeout(hintTimer);
             hintTimer = setTimeout(hideHintOverlay, HINT_DISPLAY_MS);
-            window.showToast('Hint gebruikt: volg de pijl voor je volgende swipe.');
+            window.showToast('Hint aktif: ikuti arah panah untuk swipe berikutnya!');
         };
 
         function hideHintOverlay() {
