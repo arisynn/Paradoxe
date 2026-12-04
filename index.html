@@ -1418,6 +1418,7 @@
             window.completedLevels = {};
         }
         let lvl = window.highestLvl;
+        let selectedGameMode = localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox';
 
         function updateMenuStats() {
             const elLvl = document.getElementById('highest-lvl-display');
@@ -1490,7 +1491,6 @@
         window.recalcUnifiedProgress = recalcUnifiedProgress;
 
         // --- MODE SWITCHER & MIRROR SLIDE STATE (100% UNIFIED WITH PARADOX LEVEL/STARS/STEPS/LEADERBOARD) ---
-        let selectedGameMode = localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox';
         // Migrate any legacy separate mirror progress into unified window.completedLevels once
         try {
             const oldMirror = JSON.parse(localStorage.getItem('pastel_mirror_v1') || 'null');
