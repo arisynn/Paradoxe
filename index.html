@@ -1443,6 +1443,7 @@
                 const seenTut = localStorage.getItem('pastel_tut_done_v2') === '1';
                 elNewTut.classList.toggle('hidden', seenTut || window.highestLvl > 1);
             }
+            if (typeof syncModeSwitcherUI === 'function') syncModeSwitcherUI();
         }
         window.updateMenuStats = updateMenuStats;
         updateMenuStats();
@@ -1480,28 +1481,40 @@
         let starsUsed = { undo: false, hint: false }; let isCustomMode = false;
         let isTutorialMode = false; let tutStep = 0; let tutEntities = []; let tutTargets = []; let currentStarsGained = 0;
 
-        // --- MODE SWITCHER & MIRROR SLIDE STATE ---
+        // --- UNIFIED PROGRESS RECALCULATION (KLASIK + MODE CERMIN) ---
+        function recalcUnifiedProgress() {
+            const entries = Object.values(window.completedLevels || {});
+            window.totalStars = entries.reduce((sum, l) => sum + (Number(l?.stars) || 0), 0);
+            window.totalSteps = entries.reduce((sum, l) => sum + (Number(l?.steps) || 0), 0);
+        }
+        window.recalcUnifiedProgress = recalcUnifiedProgress;
+
+        // --- MODE SWITCHER & MIRROR SLIDE STATE (100% UNIFIED WITH PARADOX LEVEL/STARS/STEPS/LEADERBOARD) ---
         let selectedGameMode = localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox';
-        let mirrorSaved = {};
-        try { mirrorSaved = JSON.parse(localStorage.getItem('pastel_mirror_v1') || '{}'); } catch {}
-        window.mirrorHighestLvl = Number(mirrorSaved.level || 1);
-        window.mirrorCompletedLevels = mirrorSaved.completedLevels || {};
-        let mirrorLvl = window.mirrorHighestLvl;
+        // Migrate any legacy separate mirror progress into unified window.completedLevels once
+        try {
+            const oldMirror = JSON.parse(localStorage.getItem('pastel_mirror_v1') || 'null');
+            if (oldMirror && oldMirror.completedLevels) {
+                for (const [k, v] of Object.entries(oldMirror.completedLevels)) {
+                    const uk = `m_${k}`;
+                    if (!window.completedLevels[uk] || (v?.stars || 0) > (window.completedLevels[uk].stars || 0)) {
+                        window.completedLevels[uk] = v;
+                    }
+                }
+                if (Number(oldMirror.level) > window.highestLvl) window.highestLvl = Number(oldMirror.level);
+                localStorage.removeItem('pastel_mirror_v1');
+                recalcUnifiedProgress();
+                saveLocalAccount();
+            }
+        } catch {}
+
+        let mirrorLvl = window.highestLvl;
         let mirrorConfig = null;
         let mirrorState = { top: { x: 0, y: 0, angle: 0 }, bottom: { x: 0, y: 0, angle: 180 } };
         let mirrorStepsLeft = 0;
         let mirrorHistory = [];
         let mirrorMoving = false;
         let mirrorUsed = { undo: false, hint: false };
-
-        function saveMirrorAccount() {
-            try {
-                localStorage.setItem('pastel_mirror_v1', JSON.stringify({
-                    level: window.mirrorHighestLvl,
-                    completedLevels: window.mirrorCompletedLevels
-                }));
-            } catch {}
-        }
 
         window.selectGameMode = function(mode) {
             SFX.click();
@@ -1525,7 +1538,7 @@
             }
             if (label) {
                 label.innerHTML = selectedGameMode === 'mirror'
-                    ? `MAIN MODE CERMIN · LV.<span id="cta-lvl-num">${window.mirrorHighestLvl}</span>`
+                    ? `MAIN CERMIN · LEVEL <span id="cta-lvl-num">${window.highestLvl}</span>`
                     : `MAIN LEVEL <span id="cta-lvl-num">${window.highestLvl}</span>`;
             }
         }
@@ -1615,14 +1628,13 @@
         };
 
         window.continueGame = () => window.promptName(() => {
-            if (selectedGameMode === 'mirror') window.startMirrorLevel(window.mirrorHighestLvl);
+            if (selectedGameMode === 'mirror') window.startMirrorLevel(window.highestLvl);
             else playLevel(window.highestLvl);
         });
         window.openLevelSelect = () => window.promptName(() => {
             SFX.click();
             const isMirror = selectedGameMode === 'mirror';
-            const high = isMirror ? window.mirrorHighestLvl : window.highestLvl;
-            const comp = isMirror ? window.mirrorCompletedLevels : window.completedLevels;
+            const high = window.highestLvl;
             const starMiniSvg = `<svg class="w-2.5 h-2.5 inline-block" style="color:#EAB653" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
             const elModStars = document.getElementById('modal-total-stars');
             if (elModStars) elModStars.innerHTML = `<svg class="w-3.5 h-3.5" style="color:var(--c4)" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg><span>${window.totalStars || 0}</span>`;
@@ -1633,7 +1645,8 @@
                 let btn = document.createElement('button');
                 if (i <= high) {
                     btn.className = `level-btn unlocked relative${i === high ? ' current' : ''}`;
-                    const stars = comp[i]?.stars || 0;
+                    const key = isMirror ? `m_${i}` : String(i);
+                    const stars = window.completedLevels[key]?.stars || 0;
                     btn.innerHTML = `<span>${i}</span>${stars > 0 ? `<span class="absolute bottom-1 flex items-center gap-0.5">${starMiniSvg.repeat(stars)}</span>` : ''}`;
                     btn.onclick = () => {
                         window.closeLevelSelect();
@@ -2434,7 +2447,7 @@
             }
         }
 
-        window.startMirrorLevel = function(n = window.mirrorHighestLvl, showGuideToast = false) {
+        window.startMirrorLevel = function(n = window.highestLvl, showGuideToast = false) {
             SFX.click();
             mirrorLvl = n;
             closeModal();
@@ -2581,16 +2594,19 @@
             else if (mirrorUsed.undo) stars = 2;
             currentStarsGained = stars;
 
-            const prev = window.mirrorCompletedLevels[mirrorLvl];
-            if (!prev || stars > prev.stars) {
-                const delta = stars - (prev?.stars || 0);
-                window.mirrorCompletedLevels[mirrorLvl] = { stars, steps: mirrorConfig.minSteps };
-                window.totalStars = (window.totalStars || 0) + delta;
-                window.totalSteps = (window.totalSteps || 0) + mirrorConfig.minSteps;
+            const mKey = `m_${mirrorLvl}`;
+            const prev = window.completedLevels[mKey];
+            if (!prev || stars > prev.stars || (stars === prev.stars && mirrorConfig.minSteps < prev.steps)) {
+                window.completedLevels[mKey] = {
+                    stars: Math.max(stars, prev ? prev.stars : 0),
+                    steps: prev ? Math.min(mirrorConfig.minSteps, prev.steps) : mirrorConfig.minSteps
+                };
             }
-            if (mirrorLvl >= window.mirrorHighestLvl) window.mirrorHighestLvl = mirrorLvl + 1;
-            saveMirrorAccount();
+            recalcUnifiedProgress();
+            if (mirrorLvl >= window.highestLvl) window.highestLvl = mirrorLvl + 1;
+            if (mirrorUsed.hint) window.totalHints++;
             saveLocalAccount();
+            updateMenuStats();
             if (window.syncScoreToCloud) window.syncScoreToCloud();
 
             confetti({ particleCount: 110, spread: 85, origin: { y: 0.55 }, colors: COLORS });
