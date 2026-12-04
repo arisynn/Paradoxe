@@ -1,4 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { RULES, generateParadoxLevel, solveParadox } from './paradox-engine.js';
+
+window.__PARADOX_ENGINE__ = { RULES, generateParadoxLevel, solveParadox };
 
 const SUPABASE_URL = 'https://subznresjngjzysicfiv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AwD4KZp4830rTbeE06fS-w_waGs6ts_';
@@ -209,6 +212,7 @@ window.jorjiFetchLeaderboard = async function () {
 };
 
 window.jorjiSyncProgress = async function (payload) {
+  if (!eco.user?.telegramId) return null;
   await ensureSignedIn();
   const { data, error } = await supabase.rpc('record_paradoxe_progress', {
     p_level: Number(payload.level) || 1,
@@ -250,39 +254,41 @@ async function bootParadoxeEcosystem() {
   window.jorjiBindBackButton('menu');
 
   try {
-    await ensureSignedIn();
-    const { data: synced } = await supabase.rpc('upsert_paradoxe_profile', getIdentityPayload());
-    if (synced) {
-      window.playerName = synced.display_name || window.playerName;
-      if (synced.avatar_url && avImg) {
-        avImg.src = synced.avatar_url;
-        avImg.classList.remove('hidden');
-      }
-      // Merge cloud progress with local progress (keep highest unlocked level & best stars)
-      const cloudCompleted = synced.completed_levels && typeof synced.completed_levels === 'object' ? synced.completed_levels : {};
-      const merged = { ...(window.completedLevels || {}) };
-      for (const [k, v] of Object.entries(cloudCompleted)) {
-        const local = merged[k];
-        if (!local || (v?.stars || 0) > (local.stars || 0)) {
-          merged[k] = v;
+    if (eco.user?.telegramId) {
+      await ensureSignedIn();
+      const { data: synced } = await supabase.rpc('upsert_paradoxe_profile', getIdentityPayload());
+      if (synced) {
+        window.playerName = synced.display_name || window.playerName;
+        if (synced.avatar_url && avImg) {
+          avImg.src = synced.avatar_url;
+          avImg.classList.remove('hidden');
         }
+        // Merge cloud progress with local progress (keep highest unlocked level & best stars)
+        const cloudCompleted = synced.completed_levels && typeof synced.completed_levels === 'object' ? synced.completed_levels : {};
+        const merged = { ...(window.completedLevels || {}) };
+        for (const [k, v] of Object.entries(cloudCompleted)) {
+          const local = merged[k];
+          if (!local || (v?.stars || 0) > (local.stars || 0)) {
+            merged[k] = v;
+          }
+        }
+        window.completedLevels = merged;
+        window.highestLvl = Math.max(Number(window.highestLvl || 1), Number(synced.level || 1));
+        window.totalStars = Math.max(
+          Number(synced.total_stars || 0),
+          Object.values(merged).reduce((sum, l) => sum + (Number(l?.stars) || 0), 0),
+        );
+        window.totalSteps = Math.max(
+          Number(synced.total_steps || 0),
+          Object.values(merged).reduce((sum, l) => sum + (Number(l?.steps) || 0), 0),
+        );
+        window.totalHints = Math.max(Number(window.totalHints || 0), Number(synced.total_hints || 0));
+        if (Number.isFinite(Number(synced.hint_balance))) {
+          window.hintBalance = Math.max(Number(window.hintBalance || 0), Number(synced.hint_balance));
+        }
+        window.saveLocalAccount?.();
+        window.updateMenuStats?.();
       }
-      window.completedLevels = merged;
-      window.highestLvl = Math.max(Number(window.highestLvl || 1), Number(synced.level || 1));
-      window.totalStars = Math.max(
-        Number(synced.total_stars || 0),
-        Object.values(merged).reduce((sum, l) => sum + (Number(l?.stars) || 0), 0),
-      );
-      window.totalSteps = Math.max(
-        Number(synced.total_steps || 0),
-        Object.values(merged).reduce((sum, l) => sum + (Number(l?.steps) || 0), 0),
-      );
-      window.totalHints = Math.max(Number(window.totalHints || 0), Number(synced.total_hints || 0));
-      if (Number.isFinite(Number(synced.hint_balance))) {
-        window.hintBalance = Math.max(Number(window.hintBalance || 0), Number(synced.hint_balance));
-      }
-      window.saveLocalAccount?.();
-      window.updateMenuStats?.();
     }
     window.fetchLeaderboard?.();
   } catch (err) {

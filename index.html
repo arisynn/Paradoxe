@@ -456,10 +456,13 @@
         window.saveLocalAccount = saveLocalAccount;
 
         const RULES = {
-            normal: { name: "Normal (Lurus)", calc: (dx, dy) => ({x: dx, y: dy}) },
-            reverse: { name: "Reverse (Mundur)", calc: (dx, dy) => ({x: -dx, y: -dy}) },
-            rotateRight: { name: "Belok Kanan 90°", calc: (dx, dy) => ({x: -dy, y: dx}) },
-            rotateLeft: { name: "Belok Kiri 90°", calc: (dx, dy) => ({x: dy, y: -dx}) }
+            normal: { name: "Normal (Lurus)", short: "Lurus", calc: (dx, dy) => ({x: dx, y: dy}) },
+            reverse: { name: "Reverse (Mundur)", short: "Mundur", calc: (dx, dy) => ({x: -dx, y: -dy}) },
+            rotateRight: { name: "Belok Kanan 90°", short: "Kanan 90°", calc: (dx, dy) => ({x: -dy, y: dx}) },
+            rotateLeft: { name: "Belok Kiri 90°", short: "Kiri 90°", calc: (dx, dy) => ({x: dy, y: -dx}) },
+            mirrorX: { name: "Cermin Kiri↔Kanan", short: "Cermin X", calc: (dx, dy) => ({x: -dx, y: dy}) },
+            mirrorY: { name: "Cermin Atas↔Bawah", short: "Cermin Y", calc: (dx, dy) => ({x: dx, y: -dy}) },
+            diagFlip: { name: "Tukar Sumbu (X↔Y)", short: "Tukar X↔Y", calc: (dx, dy) => ({x: dy, y: dx}) }
         };
 
         let defaultEntities = [ { rule: 'normal' }, { rule: 'reverse' }, { rule: 'rotateRight' } ];
@@ -647,7 +650,10 @@
 
         function hashState(entities) { let h = 0; for(let i=0; i<entities.length; i++) h |= ((entities[i].x * 5 + entities[i].y) << (i * 5)); return h; }
 
-        function solve(initEntities, walls, targets, maxIters = 15000) {
+        function solve(initEntities, walls, targets, maxIters = 80000) {
+            if (window.__PARADOX_ENGINE__ && window.__PARADOX_ENGINE__.solveParadox) {
+                return window.__PARADOX_ENGINE__.solveParadox(initEntities, walls, targets, activeEntityConfig, maxIters);
+            }
             let q = [{ entities: initEntities, path: [] }]; let visited = new Set(); visited.add(hashState(initEntities)); let iters = 0;
             const moves = [ {dx: 0, dy: -1}, {dx: 1, dy: -1}, {dx: 1, dy: 0}, {dx: 1, dy: 1}, {dx: 0, dy: 1}, {dx: -1, dy: 1}, {dx: -1, dy: 0}, {dx: -1, dy: -1} ];
             while (q.length > 0 && iters < maxIters) {
@@ -670,6 +676,19 @@
             window.switchScreen('loading');
             return new Promise(resolve => {
                 setTimeout(() => {
+                    if (window.__PARADOX_ENGINE__ && window.__PARADOX_ENGINE__.generateParadoxLevel) {
+                        const result = window.__PARADOX_ENGINE__.generateParadoxLevel({
+                            lvl,
+                            isCustomMode,
+                            customEntityConfig: activeEntityConfig
+                        });
+                        if (!isCustomMode && Array.isArray(result.entityConfig)) {
+                            activeEntityConfig = result.entityConfig;
+                        }
+                        resolve(result);
+                        return;
+                    }
+                    // Fallback legacy generator if module not ready yet
                     let attempts = 0; const entityCount = activeEntityConfig.length;
                     const interval = setInterval(() => {
                         attempts++; let walls = []; let wallCount = Math.min(2 + Math.floor(lvl/5), entityCount >= 4 ? 3 : 5); 
@@ -684,10 +703,10 @@
                         let path = solve(entitiesInit, walls, targets, 12000); let minSteps = path ? path.length : -1;
                         let targetMinSteps = Math.min(2 + Math.ceil(lvl/2), 6);
                         if ((minSteps >= targetMinSteps && minSteps <= 8) || (attempts > 50 && minSteps > 2)) {
-                            clearInterval(interval); resolve({ walls, targets, entitiesInit, parScore: minSteps, path: path });
+                            clearInterval(interval); resolve({ walls, targets, entitiesInit, parScore: minSteps, path: path, archetypeLabel: 'PARADOX KLASIK' });
                         }
                     }, 5);
-                }, 100);
+                }, 80);
             });
         }
 
@@ -730,7 +749,9 @@
             state.entities = config.entitiesInit.map(e => ({...e, angle: -90})); currentSteps = 0; solutionPath = [...config.path];
             history = []; starsUsed = { undo: false, hint: false };
             
-            document.getElementById('mode-display').innerText = isCustomMode ? "MODE KUSTOM (LAB)" : "Tingkat Kesulitan";
+            document.getElementById('mode-display').innerText = isCustomMode
+                ? `LAB · ${config.archetypeLabel || 'KUSTOM'}`
+                : `${config.archetypeLabel || 'PARADOX'} · ${activeEntityConfig.length} BLOK`;
             document.getElementById('lvl-display-container').innerHTML = isCustomMode ? `<span class="text-[#73a4f5] text-lg">PROYEK</span> PARADOX` : `LEVEL <span id="lvl-display" class="text-[#ff758f]">${lvl}</span>`;
             document.getElementById('par-display').innerText = config.parScore; 
             document.getElementById('step-display').innerText = `${currentSteps}/${config.parScore + 10}`; 
@@ -738,8 +759,14 @@
 
             createDOMEntities('game', config.walls, config.targets, state.entities, activeEntityConfig.length);
             const container = document.getElementById('legend-container');
-            container.className = `w-full max-w-[340px] mt-6 grid grid-cols-${activeEntityConfig.length} gap-2 text-center text-[10px] font-bold text-gray-500`;
-            container.innerHTML = activeEntityConfig.map((ent, i) => `<div class="bg-white p-2 rounded-xl shadow-sm flex flex-col items-center"><div class="w-4 h-4 mb-1 rounded-full bg-[var(--c${i+1})]"></div>${RULES[ent.rule].name}</div>`).join('');
+            container.className = 'w-full max-w-[340px] mt-6 grid gap-2 text-center text-[10px] font-bold text-gray-500';
+            container.style.gridTemplateColumns = `repeat(${activeEntityConfig.length}, minmax(0, 1fr))`;
+            container.innerHTML = activeEntityConfig.map((ent, i) => {
+                const label = activeEntityConfig.length >= 4
+                    ? (RULES[ent.rule].short || RULES[ent.rule].name)
+                    : RULES[ent.rule].name;
+                return `<div class="bg-white p-2 rounded-xl shadow-sm flex flex-col items-center justify-center"><div class="w-4 h-4 mb-1 rounded-full bg-[var(--c${i+1})]"></div><span class="leading-tight">${label}</span></div>`;
+            }).join('');
             
             updateHintBtn(); hideHintOverlay(); closeModal();
         }
@@ -774,7 +801,7 @@
             document.getElementById('step-display').style.color = currentSteps > config.parScore ? '#ff758f' : '#73a4f5';
             
             setTimeout(() => {
-                solutionPath = solve(state.entities, config.walls, config.targets, 15000);
+                solutionPath = solve(state.entities, config.walls, config.targets, 80000);
                 setTimeout(() => { 
                     isMoving = false; 
                     checkWinCondition(); 
@@ -939,7 +966,7 @@
 
                 isMoving = true;
                 setTimeout(() => {
-                    solutionPath = solve(state.entities, config.walls, config.targets, 15000);
+                    solutionPath = solve(state.entities, config.walls, config.targets, 80000);
                     isMoving = false;
                 }, 10);
             }
