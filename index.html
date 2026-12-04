@@ -391,61 +391,6 @@
             50% { transform: scale(1.06); opacity: 1; }
         }
 
-        /* Live Swipe Vector Flash & Drag Compass on Board */
-        .swipe-feedback-ring {
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 74px; height: 74px;
-            border-radius: 999px;
-            background: rgba(255, 253, 249, 0.92);
-            border: 2px solid rgba(126, 120, 232, 0.35);
-            box-shadow: 0 10px 26px rgba(74, 60, 48, 0.16);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--lavender);
-            pointer-events: none;
-            z-index: 45;
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.65);
-        }
-        .swipe-feedback-ring.flash {
-            animation: swipeFlash 0.38s var(--spring) forwards;
-        }
-        @keyframes swipeFlash {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
-            30% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.04); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
-        }
-
-        .drag-compass {
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 82px; height: 82px;
-            border-radius: 999px;
-            background: rgba(255, 253, 249, 0.88);
-            backdrop-filter: blur(8px);
-            border: 2px solid rgba(126, 120, 232, 0.48);
-            box-shadow: 0 12px 28px rgba(74, 60, 48, 0.18), 0 0 0 6px rgba(126, 120, 232, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--lavender);
-            pointer-events: none;
-            z-index: 46;
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.72);
-            transition: opacity 0.16s ease, transform 0.22s var(--spring);
-        }
-        .drag-compass.active {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-        }
-        .drag-compass-arrow {
-            width: 38px; height: 38px;
-            transition: transform 0.14s var(--spring);
-        }
-
         /* Silk Motion Trail & Target-Lock Celebration Ripple */
         .motion-trail {
             position: absolute;
@@ -984,14 +929,6 @@
             <div class="play-area">
                 <div id="game-play-area" class="board-stage-inner">
                     <div id="game-grid-bg" class="grid-bg"></div>
-                    <!-- Live Drag-Preview 8-Way Compass -->
-                    <div id="drag-compass" class="drag-compass" aria-hidden="true">
-                        <svg id="drag-compass-arrow" class="drag-compass-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </div>
-                    <!-- Live Swipe Vector Pulse -->
-                    <div id="swipe-feedback-ring" class="swipe-feedback-ring">
-                        <svg id="swipe-feedback-arrow" class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </div>
                     <!-- Motion-Graphic Hint Overlay -->
                     <div id="hint-overlay" class="absolute inset-[-10px] rounded-[20px] hidden z-40 pointer-events-none" style="background: rgba(45, 42, 58, 0.28); backdrop-filter: blur(2px);">
                         <svg id="hint-arrow" class="hint-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -1597,15 +1534,7 @@
             }
         }
 
-        function flashSwipeIndicator(dx, dy) {
-            const ring = document.getElementById('swipe-feedback-ring');
-            const arrow = document.getElementById('swipe-feedback-arrow');
-            if (!ring || !arrow) return;
-            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-            arrow.style.transform = `rotate(${angle}deg)`;
-            ring.classList.remove('flash');
-            void ring.offsetWidth;
-            ring.classList.add('flash');
+        function flashSwipeIndicator() {
             document.querySelectorAll('#legend-container .rule-pill').forEach((p, idx) => {
                 p.classList.add('pulse');
                 setTimeout(() => p.classList.remove('pulse'), 220 + idx * 35);
@@ -2145,8 +2074,6 @@
 
         function updateLiveDragPreview(dx, dy) {
             const inGame = !screens.game.classList.contains('hidden-screen') && !isMoving && !document.getElementById('modal').classList.contains('active');
-            const compass = document.getElementById('drag-compass');
-            const compassArrow = document.getElementById('drag-compass-arrow');
 
             if (!inGame || Math.hypot(dx, dy) < 18) {
                 if (previewActive) clearLiveDragPreview();
@@ -2154,15 +2081,9 @@
             }
 
             const { sdx, sdy } = snapDirection(dx, dy);
-            const angle = Math.atan2(sdy, sdx) * 180 / Math.PI;
             previewActive = true;
 
-            if (compass && compassArrow) {
-                compass.classList.add('active');
-                compassArrow.style.transform = `rotate(${angle}deg)`;
-            }
-
-            // Live-rotate every block's arrow to show its exact Paradox output vector!
+            // Live-rotate every block's arrow to show its exact Paradox output vector (zero board obstruction!)
             for (let i = 0; i < state.entities.length; i++) {
                 const mapped = RULES[activeEntityConfig[i].rule].calc(sdx, sdy);
                 const bAngle = Math.atan2(mapped.y, mapped.x) * 180 / Math.PI;
@@ -2173,8 +2094,6 @@
 
         function clearLiveDragPreview(restoreAngles = true) {
             previewActive = false;
-            const compass = document.getElementById('drag-compass');
-            if (compass) compass.classList.remove('active');
             if (restoreAngles) {
                 for (let i = 0; i < state.entities.length; i++) {
                     const dom = document.getElementById(`game-entity-${i}`);
