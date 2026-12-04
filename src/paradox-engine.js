@@ -860,3 +860,291 @@ export function generateParadoxLevel({
     },
   };
 }
+
+
+// =========================================================================
+// 🪞 CERMIN SLIDE (DUNIA CERMIN HARDCORE) — DUAL-BOARD ICE-SLIDE ENGINE
+// =========================================================================
+export const MOVES_4 = [
+  { dx: 0, dy: -1 }, // 0: Up
+  { dx: 1, dy: 0 },  // 1: Right
+  { dx: 0, dy: 1 },  // 2: Down
+  { dx: -1, dy: 0 }, // 3: Left
+];
+const INV_4 = [2, 3, 0, 1];
+
+function buildSlideTable(walls) {
+  let wallMask = 0;
+  for (const w of walls) wallMask |= 1 << (w.x * BOARD_SIZE + w.y);
+  const lut = new Uint8Array(CELL_COUNT * 4);
+  const wallStop = new Uint8Array(CELL_COUNT * 4);
+
+  for (let c = 0; c < CELL_COUNT; c++) {
+    if (wallMask & (1 << c)) continue;
+    for (let d = 0; d < 4; d++) {
+      let cx = Math.floor(c / BOARD_SIZE);
+      let cy = c % BOARD_SIZE;
+      const { dx, dy } = MOVES_4[d];
+      let stoppedByInterior = 0;
+      while (true) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || nx >= BOARD_SIZE || ny < 0 || ny >= BOARD_SIZE) break;
+        const nc = nx * BOARD_SIZE + ny;
+        if (wallMask & (1 << nc)) {
+          stoppedByInterior = 1;
+          break;
+        }
+        cx = nx;
+        cy = ny;
+      }
+      lut[c * 4 + d] = cx * BOARD_SIZE + cy;
+      wallStop[c * 4 + d] = stoppedByInterior;
+    }
+  }
+  return { lut, wallStop, wallMask };
+}
+
+export function simulateMirrorSlide(pos, dx, dy, walls) {
+  let nx = pos.x;
+  let ny = pos.y;
+  while (true) {
+    const tx = nx + dx;
+    const ty = ny + dy;
+    if (tx < 0 || tx >= BOARD_SIZE || ty < 0 || ty >= BOARD_SIZE) break;
+    if (walls.some((w) => w.x === tx && w.y === ty)) break;
+    nx = tx;
+    ny = ty;
+  }
+  return { x: nx, y: ny };
+}
+
+/**
+ * Exact shortest-path BFS solver for Dual-Board Mirror Slide (625 states max).
+ */
+export function solveMirror(topPos, bottomPos, topWalls, bottomWalls, topTarget, bottomTarget, maxDepth = 30) {
+  const topTab = buildSlideTable(topWalls);
+  const botTab = buildSlideTable(bottomWalls);
+
+  const sTop = topPos.x * BOARD_SIZE + topPos.y;
+  const sBot = bottomPos.x * BOARD_SIZE + bottomPos.y;
+  const gTop = topTarget.x * BOARD_SIZE + topTarget.y;
+  const gBot = bottomTarget.x * BOARD_SIZE + bottomTarget.y;
+
+  const startCode = sTop + CELL_COUNT * sBot;
+  const goalCode = gTop + CELL_COUNT * gBot;
+  if (startCode === goalCode) return [];
+
+  const visited = new Uint8Array(CELL_COUNT * CELL_COUNT);
+  const queue = new Int16Array(CELL_COUNT * CELL_COUNT);
+  const depth = new Uint8Array(CELL_COUNT * CELL_COUNT);
+  const parentIdx = new Int16Array(CELL_COUNT * CELL_COUNT);
+  const parentMove = new Uint8Array(CELL_COUNT * CELL_COUNT);
+
+  visited[startCode] = 1;
+  queue[0] = startCode;
+  depth[0] = 0;
+  parentIdx[0] = -1;
+
+  let head = 0;
+  let tail = 1;
+
+  while (head < tail) {
+    const d = depth[head];
+    if (d >= maxDepth) {
+      head++;
+      continue;
+    }
+    const code = queue[head];
+    const ct = code % CELL_COUNT;
+    const cb = (code - ct) / CELL_COUNT;
+
+    for (let dir = 0; dir < 4; dir++) {
+      const nt = topTab.lut[ct * 4 + dir];
+      const nb = botTab.lut[cb * 4 + INV_4[dir]];
+      if (nt === ct && nb === cb) continue;
+
+      const nextCode = nt + CELL_COUNT * nb;
+      if (nextCode === goalCode) {
+        const path = [MOVES_4[dir]];
+        let ptr = head;
+        while (parentIdx[ptr] !== -1) {
+          path.push(MOVES_4[parentMove[ptr]]);
+          ptr = parentIdx[ptr];
+        }
+        path.reverse();
+        return path;
+      }
+
+      if (!visited[nextCode]) {
+        visited[nextCode] = 1;
+        queue[tail] = nextCode;
+        depth[tail] = d + 1;
+        parentIdx[tail] = head;
+        parentMove[tail] = dir;
+        tail++;
+      }
+    }
+    head++;
+  }
+  return null;
+}
+
+function buildMirrorWalls(rng, count) {
+  const walls = [];
+  let guard = 0;
+  while (walls.length < count && guard < 80) {
+    guard++;
+    const x = Math.floor(rng() * BOARD_SIZE);
+    const y = Math.floor(rng() * BOARD_SIZE);
+    if (!walls.some((w) => w.x === x && w.y === y)) {
+      walls.push({ x, y });
+    }
+  }
+  return walls;
+}
+
+/**
+ * Generates a mathematically verified, varied Dual-Board Mirror Slide puzzle.
+ */
+export function generateMirrorLevel({ lvl = 1, rng = Math.random } = {}) {
+  let minPar = 3;
+  let maxPar = 4;
+  let wallMin = 4;
+  let wallMax = 5;
+
+  if (lvl === 1) { minPar = 3; maxPar = 4; wallMin = 4; wallMax = 5; }
+  else if (lvl === 2) { minPar = 4; maxPar = 5; wallMin = 4; wallMax = 6; }
+  else if (lvl <= 4) { minPar = 5; maxPar = 6; wallMin = 5; wallMax = 6; }
+  else if (lvl <= 7) { minPar = 6; maxPar = 8; wallMin = 5; wallMax = 7; }
+  else if (lvl <= 12) { minPar = 8; maxPar = 10; wallMin = 5; wallMax = 7; }
+  else if (lvl <= 18) { minPar = 9; maxPar = 12; wallMin = 5; wallMax = 7; }
+  else { minPar = 11; maxPar = 15; wallMin = 5; wallMax = 7; }
+
+  let best = null;
+  const maxTrials = lvl >= 12 ? 90 : 45;
+
+  for (let trial = 0; trial < maxTrials; trial++) {
+    const tCount = wallMin + Math.floor(rng() * (wallMax - wallMin + 1));
+    const bCount = wallMin + Math.floor(rng() * (wallMax - wallMin + 1));
+    const topWalls = buildMirrorWalls(rng, tCount);
+    const botWalls = buildMirrorWalls(rng, bCount);
+
+    const topTab = buildSlideTable(topWalls);
+    const botTab = buildSlideTable(botWalls);
+
+    const openTop = [];
+    const openBot = [];
+    for (let c = 0; c < CELL_COUNT; c++) {
+      if (!(topTab.wallMask & (1 << c))) openTop.push(c);
+      if (!(botTab.wallMask & (1 << c))) openBot.push(c);
+    }
+    const sTop = openTop[Math.floor(rng() * openTop.length)];
+    const sBot = openBot[Math.floor(rng() * openBot.length)];
+    const startCode = sTop + CELL_COUNT * sBot;
+
+    const visited = new Uint8Array(CELL_COUNT * CELL_COUNT);
+    const queue = new Int16Array(CELL_COUNT * CELL_COUNT);
+    const depth = new Uint8Array(CELL_COUNT * CELL_COUNT);
+    const parentIdx = new Int16Array(CELL_COUNT * CELL_COUNT);
+    const parentMove = new Uint8Array(CELL_COUNT * CELL_COUNT);
+    const topMoved = new Uint8Array(CELL_COUNT * CELL_COUNT);
+    const botMoved = new Uint8Array(CELL_COUNT * CELL_COUNT);
+    const wallStops = new Uint8Array(CELL_COUNT * CELL_COUNT);
+
+    visited[startCode] = 1;
+    queue[0] = startCode;
+    depth[0] = 0;
+    parentIdx[0] = -1;
+
+    let head = 0;
+    let tail = 1;
+
+    while (head < tail) {
+      const d = depth[head];
+      if (d >= maxPar) {
+        head++;
+        continue;
+      }
+      const code = queue[head];
+      const ct = code % CELL_COUNT;
+      const cb = (code - ct) / CELL_COUNT;
+
+      for (let dir = 0; dir < 4; dir++) {
+        const inv = INV_4[dir];
+        const nt = topTab.lut[ct * 4 + dir];
+        const nb = botTab.lut[cb * 4 + inv];
+        if (nt === ct && nb === cb) continue;
+
+        const nextCode = nt + CELL_COUNT * nb;
+        if (visited[nextCode]) continue;
+
+        const nd = d + 1;
+        const tm = topMoved[head] + (nt !== ct ? 1 : 0);
+        const bm = botMoved[head] + (nb !== cb ? 1 : 0);
+        const ws = wallStops[head] + (nt !== ct && topTab.wallStop[ct * 4 + dir] ? 1 : 0) + (nb !== cb && botTab.wallStop[cb * 4 + inv] ? 1 : 0);
+
+        visited[nextCode] = 1;
+        queue[tail] = nextCode;
+        depth[tail] = nd;
+        parentIdx[tail] = head;
+        parentMove[tail] = dir;
+        topMoved[tail] = tm;
+        botMoved[tail] = bm;
+        wallStops[tail] = ws;
+
+        if (nd >= minPar && nd <= maxPar && nt !== sTop && nb !== sBot && tm >= 2 && bm >= 2) {
+          // Score candidate
+          const dirsUsed = new Set();
+          let ptr = tail;
+          const moveDirs = [];
+          while (parentIdx[ptr] !== -1) {
+            const mv = parentMove[ptr];
+            dirsUsed.add(mv);
+            moveDirs.push(mv);
+            ptr = parentIdx[ptr];
+          }
+          moveDirs.reverse();
+
+          const score =
+            nd * 5.0 +
+            dirsUsed.size * 8.0 +
+            Math.min(ws, nd) * 4.5 +
+            Math.min(tm, bm) * 3.0 +
+            rng() * 3.0;
+
+          if (!best || score > best.score) {
+            best = {
+              score,
+              minSteps: nd,
+              top: {
+                start: { x: Math.floor(sTop / BOARD_SIZE), y: sTop % BOARD_SIZE },
+                target: { x: Math.floor(nt / BOARD_SIZE), y: nt % BOARD_SIZE },
+                walls: topWalls,
+              },
+              bottom: {
+                start: { x: Math.floor(sBot / BOARD_SIZE), y: sBot % BOARD_SIZE },
+                target: { x: Math.floor(nb / BOARD_SIZE), y: nb % BOARD_SIZE },
+                walls: botWalls,
+              },
+              path: moveDirs.map((m) => MOVES_4[m]),
+              uniqueDirs: dirsUsed.size,
+              wallStops: ws,
+            };
+          }
+        }
+        tail++;
+      }
+      head++;
+    }
+
+    if (best && trial >= 12 && best.minSteps >= minPar && best.uniqueDirs >= 3) break;
+  }
+
+  // Fallback if high-depth target needed extra reach
+  if (!best) {
+    return generateMirrorLevel({ lvl: Math.max(1, lvl - 2), rng });
+  }
+
+  return best;
+}

@@ -718,6 +718,139 @@
 
         .svg-icon { display: inline-block; width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
 
+        /* Mode Segmented Switcher (Paradox 8-Arah vs Cermin Slide) */
+        .mode-switcher {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 5px;
+            background: var(--bg-recess);
+            border-radius: 18px;
+            border: 1.5px solid rgba(110, 105, 127, 0.08);
+        }
+        .mode-tab {
+            border: none;
+            background: transparent;
+            padding: 9px 6px;
+            border-radius: 13px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            transition: all 0.22s var(--spring);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .mode-tab.active {
+            background: var(--bg-surface);
+            color: var(--ink-primary);
+            box-shadow: 0 3px 10px rgba(74, 60, 48, 0.09);
+        }
+        .btn-primary-mirror {
+            background: linear-gradient(135deg, #EC7D74 0%, #6298EE 100%);
+            color: #FFFDF9;
+            box-shadow: 0 5px 0 #3E6BB8, 0 12px 24px rgba(236, 125, 116, 0.28);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary-mirror:active { box-shadow: 0 2px 0 #3E6BB8, 0 6px 14px rgba(236, 125, 116, 0.22); }
+
+        /* Dual-Board Mirror Slide (Cermin Hardcore) */
+        .mirror-stack {
+            width: 100%;
+            max-width: min(266px, 33dvh, 76vw);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .mirror-board-card {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 20px;
+            background: var(--bg-surface);
+            border: 1.5px solid rgba(110, 105, 127, 0.11);
+            box-shadow: var(--shadow-card);
+            padding: 8px;
+            position: relative;
+        }
+        .mirror-board-card.shake { animation: boardShake 0.3s ease; }
+        .mirror-tray-top {
+            width: 100%; height: 100%;
+            border-radius: 14px;
+            padding: 5px;
+            background: #FBE9E7;
+            box-shadow: inset 0 2px 5px rgba(181, 73, 66, 0.1);
+        }
+        .mirror-tray-bottom {
+            width: 100%; height: 100%;
+            border-radius: 14px;
+            padding: 5px;
+            background: #E6F0FD;
+            box-shadow: inset 0 2px 5px rgba(52, 101, 181, 0.1);
+        }
+        .mirror-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 5px;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            inset: 0;
+        }
+        .mirror-tray-top .cell { background: #FFF8F7; border-radius: 8px; }
+        .mirror-tray-top .cell-wall {
+            background: linear-gradient(155deg, #F5B8B2, #E99790);
+            box-shadow: inset 0 -3px 0 #C86C65, 0 2px 4px rgba(181, 73, 66, 0.15);
+            border-radius: 8px;
+        }
+        .mirror-tray-top .cell-wall::after { background: rgba(255, 255, 255, 0.24); }
+
+        .mirror-tray-bottom .cell { background: #F7FAFF; border-radius: 8px; }
+        .mirror-tray-bottom .cell-wall {
+            background: linear-gradient(155deg, #B3CEF9, #8EB5F3);
+            box-shadow: inset 0 -3px 0 #5C89D1, 0 2px 4px rgba(52, 101, 181, 0.15);
+            border-radius: 8px;
+        }
+        .mirror-tray-bottom .cell-wall::after { background: rgba(255, 255, 255, 0.28); }
+
+        .mirror-seam {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mirror-seam-line {
+            flex: 1;
+            height: 3px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(236,125,116,0.5), rgba(98,152,238,0.5));
+        }
+        .mirror-seam-pill {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: var(--bg-surface);
+            color: var(--ink-secondary);
+            border: 1px solid rgba(110, 105, 127, 0.14);
+            box-shadow: 0 2px 6px rgba(74, 60, 48, 0.06);
+            white-space: nowrap;
+        }
+        .danger-pulse {
+            color: var(--c1-deep) !important;
+            animation: dangerBeat 0.9s ease-in-out infinite;
+        }
+        @keyframes dangerBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -772,7 +905,7 @@
                     <span style="color: var(--c1)">PASTEL</span>
                     <span style="color: var(--c2)">PARADOX</span>
                 </h1>
-                <p class="text-[11px] font-extrabold tracking-[0.16em] uppercase mt-1" style="color: var(--ink-secondary)">
+                <p id="menu-subtitle" class="text-[11px] font-extrabold tracking-[0.16em] uppercase mt-1" style="color: var(--ink-secondary)">
                     8-Direction Logic Puzzle
                 </p>
             </div>
@@ -798,18 +931,28 @@
                 </span>
             </div>
 
+            <!-- 2-Mode Switcher: Paradox 8-Arah + Cermin Slide -->
+            <div class="mode-switcher" role="tablist" aria-label="Pilih Mode Permainan">
+                <button id="mode-tab-paradox" type="button" onclick="selectGameMode('paradox')" class="mode-tab active">
+                    <span>✦</span><span>Paradox 8-Arah</span>
+                </button>
+                <button id="mode-tab-mirror" type="button" onclick="selectGameMode('mirror')" class="mode-tab">
+                    <span>🪞</span><span>Cermin Slide</span>
+                </button>
+            </div>
+
             <!-- Primary CTA + Prominent Tutorial & Level Select -->
             <div class="w-full flex flex-col gap-2.5">
-                <button onclick="continueGame()" class="btn-tactile btn-primary-play w-full py-3.5 rounded-2xl text-[18px] tracking-wide flex items-center justify-center gap-2">
+                <button id="menu-play-cta" onclick="continueGame()" class="btn-tactile btn-primary-play w-full py-3.5 rounded-2xl text-[18px] tracking-wide flex items-center justify-center gap-2">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    <span>MAIN LEVEL <span id="cta-lvl-num">1</span></span>
+                    <span id="cta-play-label">MAIN LEVEL <span id="cta-lvl-num">1</span></span>
                 </button>
                 <div class="grid grid-cols-2 gap-2.5">
                     <button onclick="openLevelSelect()" class="btn-tactile btn-secondary-pill py-3 rounded-2xl text-[14px] flex items-center justify-center gap-1.5">
                         <svg class="w-4 h-4" style="color: var(--c2)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                         <span>PILIH LEVEL</span>
                     </button>
-                    <button id="tutorial-btn" onclick="startTutorial()" class="btn-tactile btn-tutorial-pill py-3 rounded-2xl text-[14px] flex items-center justify-center gap-1.5 relative">
+                    <button id="tutorial-btn" onclick="openModeTutorial()" class="btn-tactile btn-tutorial-pill py-3 rounded-2xl text-[14px] flex items-center justify-center gap-1.5 relative">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>CARA MAIN</span>
                         <span id="tut-new-badge" class="hidden absolute -top-2 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#EC7D74] text-white shadow animate-bounce">BARU</span>
@@ -954,6 +1097,82 @@
                     RESET
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 🪞 MIRROR SLIDE SCREEN (DUNIA CERMIN HARDCORE · DUAL 5x5 ICE-SLIDE)   -->
+    <!-- ===================================================================== -->
+    <div id="mirror-screen" class="screen hidden-screen !justify-between py-3">
+        <!-- Header -->
+        <div class="w-full max-w-[356px] flex items-center justify-between gap-2">
+            <button onclick="returnToMenu()" class="btn-glass w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="color: var(--ink-primary)" aria-label="Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <div class="text-center min-w-0 flex-1">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block whitespace-nowrap" style="background: var(--c1-soft); color: var(--c1-deep)">
+                    🪞 CERMIN HARDCORE
+                </div>
+                <div class="font-display text-[21px] font-bold leading-tight" style="color: var(--ink-primary)">
+                    LEVEL <span id="mirror-lvl-display" style="color: var(--c2)">1</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="hud-pill-pair">
+                    <div class="hud-pill-cell">
+                        <div class="text-[8.5px] font-extrabold uppercase leading-none" style="color: var(--ink-muted)">Par</div>
+                        <div id="mirror-par-display" class="font-display text-[15px] font-bold leading-tight" style="color: var(--c3-deep)">4</div>
+                    </div>
+                    <div class="hud-pill-divider"></div>
+                    <div class="hud-pill-cell">
+                        <div class="text-[8.5px] font-extrabold uppercase leading-none" style="color: var(--ink-muted)">Sisa</div>
+                        <div id="mirror-steps-display" class="font-display text-[15px] font-bold leading-tight" style="color: var(--c2-deep)">4</div>
+                    </div>
+                </div>
+                <button onclick="showMirrorGuide()" class="btn-glass w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-sm" style="color: #9A6608; background: #FFF6DC; border-color: #F3CC74" title="Cara Main Cermin">?</button>
+            </div>
+        </div>
+
+        <!-- Center Stage: Dual 5x5 Split-Mirror Boards -->
+        <div class="mirror-stack my-auto">
+            <div id="mirror-card-top" class="mirror-board-card">
+                <div class="mirror-tray-top">
+                    <div id="mtop-play-area" class="board-stage-inner">
+                        <div id="mtop-grid-bg" class="mirror-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mirror-seam" aria-hidden="true">
+                <div class="mirror-seam-line"></div>
+                <span class="mirror-seam-pill">↑ Meluncur Sampai Tembok · Terbalik ↓</span>
+                <div class="mirror-seam-line"></div>
+            </div>
+
+            <div id="mirror-card-bottom" class="mirror-board-card">
+                <div class="mirror-tray-bottom">
+                    <div id="mbot-play-area" class="board-stage-inner">
+                        <div id="mbot-grid-bg" class="mirror-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Action Dock -->
+        <div class="w-full max-w-[356px] grid grid-cols-3 gap-2 pt-1">
+            <button onclick="mirrorUndo()" class="btn-glass h-[46px] rounded-2xl font-display font-bold text-[13px] flex items-center justify-center" style="color: var(--ink-primary)">
+                <svg class="svg-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                UNDO
+            </button>
+            <button id="btn-mirror-hint" onclick="mirrorShowHint()" class="btn-glass h-[46px] rounded-2xl font-display font-bold text-[13px] flex items-center justify-center transition-all" style="color: var(--c1-deep)">
+                HINT <span id="mirror-hint-count" class="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full bg-[#EC7D74] text-white text-[10px]">3</span>
+            </button>
+            <button onclick="mirrorRestart()" class="btn-glass h-[46px] rounded-2xl font-display font-bold text-[13px] flex items-center justify-center" style="color: var(--ink-primary)">
+                <svg class="svg-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                RESET
+            </button>
         </div>
     </div>
 
@@ -1256,6 +1475,64 @@
         let starsUsed = { undo: false, hint: false }; let isCustomMode = false;
         let isTutorialMode = false; let tutStep = 0; let tutEntities = []; let tutTargets = []; let currentStarsGained = 0;
 
+        // --- MODE SWITCHER & MIRROR SLIDE STATE ---
+        let selectedGameMode = localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox';
+        let mirrorSaved = {};
+        try { mirrorSaved = JSON.parse(localStorage.getItem('pastel_mirror_v1') || '{}'); } catch {}
+        window.mirrorHighestLvl = Number(mirrorSaved.level || 1);
+        window.mirrorCompletedLevels = mirrorSaved.completedLevels || {};
+        let mirrorLvl = window.mirrorHighestLvl;
+        let mirrorConfig = null;
+        let mirrorState = { top: { x: 0, y: 0, angle: 0 }, bottom: { x: 0, y: 0, angle: 180 } };
+        let mirrorStepsLeft = 0;
+        let mirrorHistory = [];
+        let mirrorMoving = false;
+        let mirrorUsed = { undo: false, hint: false };
+
+        function saveMirrorAccount() {
+            try {
+                localStorage.setItem('pastel_mirror_v1', JSON.stringify({
+                    level: window.mirrorHighestLvl,
+                    completedLevels: window.mirrorCompletedLevels
+                }));
+            } catch {}
+        }
+
+        window.selectGameMode = function(mode) {
+            SFX.click();
+            selectedGameMode = mode === 'mirror' ? 'mirror' : 'paradox';
+            try { localStorage.setItem('pastel_active_mode_v1', selectedGameMode); } catch {}
+            syncModeSwitcherUI();
+        };
+
+        function syncModeSwitcherUI() {
+            const tabP = document.getElementById('mode-tab-paradox');
+            const tabM = document.getElementById('mode-tab-mirror');
+            const sub = document.getElementById('menu-subtitle');
+            const cta = document.getElementById('menu-play-cta');
+            const label = document.getElementById('cta-play-label');
+            if (tabP) tabP.classList.toggle('active', selectedGameMode === 'paradox');
+            if (tabM) tabM.classList.toggle('active', selectedGameMode === 'mirror');
+            if (sub) sub.innerText = selectedGameMode === 'mirror' ? 'Dual-Board Ice-Slide · Hardcore' : '8-Direction Logic Puzzle';
+            if (cta) {
+                cta.classList.toggle('btn-primary-play', selectedGameMode === 'paradox');
+                cta.classList.toggle('btn-primary-mirror', selectedGameMode === 'mirror');
+            }
+            if (label) {
+                label.innerHTML = selectedGameMode === 'mirror'
+                    ? `MAIN CERMIN LV.<span id="cta-lvl-num">${window.mirrorHighestLvl}</span>`
+                    : `MAIN LEVEL <span id="cta-lvl-num">${window.highestLvl}</span>`;
+            }
+        }
+
+        window.openModeTutorial = function() {
+            if (selectedGameMode === 'mirror') {
+                window.startMirrorLevel(1, true);
+            } else {
+                window.startTutorial();
+            }
+        };
+
         // =========================================================================
         // 🎵 AUDIO, HAPTICS & TOAST
         // =========================================================================
@@ -1307,6 +1584,7 @@
             menu: document.getElementById('main-menu'),
             forge: document.getElementById('forge-screen'),
             game: document.getElementById('game-screen'),
+            mirror: document.getElementById('mirror-screen'),
             loading: document.getElementById('loading'),
             tutorial: document.getElementById('tutorial-screen')
         };
@@ -1320,6 +1598,7 @@
             if (sb) sb.classList.toggle('hidden', sn !== 'menu');
             if (window.jorjiBindBackButton) window.jorjiBindBackButton(sn);
             updateMenuStats();
+            syncModeSwitcherUI();
             if (sn === 'menu') window.fetchLeaderboard();
         };
 
@@ -1330,28 +1609,41 @@
             callback();
         };
 
-        window.continueGame = () => window.promptName(() => playLevel(window.highestLvl));
+        window.continueGame = () => window.promptName(() => {
+            if (selectedGameMode === 'mirror') window.startMirrorLevel(window.mirrorHighestLvl);
+            else playLevel(window.highestLvl);
+        });
         window.openLevelSelect = () => window.promptName(() => {
             SFX.click();
+            const isMirror = selectedGameMode === 'mirror';
+            const high = isMirror ? window.mirrorHighestLvl : window.highestLvl;
+            const comp = isMirror ? window.mirrorCompletedLevels : window.completedLevels;
             const elModStars = document.getElementById('modal-total-stars');
             if (elModStars) elModStars.innerText = `⭐ ${window.totalStars || 0}`;
             const grid = document.getElementById('level-grid');
             grid.innerHTML = '';
-            let maxDisplay = Math.max(12, Math.ceil(window.highestLvl / 4) * 4);
+            let maxDisplay = Math.max(12, Math.ceil(high / 4) * 4);
             for(let i = 1; i <= maxDisplay; i++) {
                 let btn = document.createElement('button');
-                if (i <= window.highestLvl) {
-                    btn.className = `level-btn unlocked relative${i === window.highestLvl ? ' current' : ''}`;
-                    const stars = window.completedLevels[i]?.stars || 0;
+                if (i <= high) {
+                    btn.className = `level-btn unlocked relative${i === high ? ' current' : ''}`;
+                    const stars = comp[i]?.stars || 0;
                     btn.innerHTML = `<span>${i}</span>${stars > 0 ? `<span class="absolute bottom-1 text-[8px] leading-none">${'⭐'.repeat(stars)}</span>` : ''}`;
-                    btn.onclick = () => { window.closeLevelSelect(); playLevel(i); };
+                    btn.onclick = () => {
+                        window.closeLevelSelect();
+                        if (isMirror) window.startMirrorLevel(i);
+                        else playLevel(i);
+                    };
                 } else {
                     btn.className = 'level-btn locked';
                     btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`;
                 }
                 grid.appendChild(btn);
             }
-            if(window.highestLvl >= 10) {
+            if (isMirror) {
+                document.getElementById('forge-unlock-alert').classList.add('hidden');
+                document.getElementById('forge-access-btn').classList.add('hidden');
+            } else if(window.highestLvl >= 10) {
                 document.getElementById('forge-unlock-alert').classList.add('hidden');
                 document.getElementById('forge-access-btn').classList.remove('hidden');
             } else {
@@ -2061,6 +2353,317 @@
         window.stopTutorial = function() { SFX.click(); isTutorialMode = false; window.switchScreen('menu'); };
 
         // =========================================================================
+        // 🪞 MIRROR SLIDE (DUNIA CERMIN HARDCORE) GAMEPLAY CONTROLLER
+        // =========================================================================
+        const getMirrorTransform = (pos) => `translate(calc(${pos.x * 100}% + ${pos.x * 5}px), calc(${pos.y * 100}% + ${pos.y * 5}px))`;
+
+        function buildMirrorBoardDOM(areaId, walls, target, playerPos, colorIdx) {
+            const grid = document.getElementById(`${areaId}-grid-bg`);
+            const playArea = document.getElementById(`${areaId}-play-area`);
+            if (!grid || !playArea) return;
+            grid.innerHTML = '';
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = walls.some(w => w.x === (i % 5) && w.y === Math.floor(i / 5)) ? 'cell cell-wall' : 'cell';
+                grid.appendChild(cell);
+            }
+            playArea.querySelectorAll('.entity-wrapper, .target-wrapper').forEach(e => e.remove());
+
+            const mk = (type, obj) => {
+                const w = document.createElement('div');
+                w.className = `${type}-wrapper`;
+                w.style.width = 'calc((100% - 20px) / 5)';
+                w.style.height = 'calc((100% - 20px) / 5)';
+                w.style.transition = 'transform 0.24s cubic-bezier(0.25, 1, 0.5, 1)';
+                w.style.transform = getMirrorTransform(obj);
+                w.id = `${areaId}-${type}-0`;
+                const inner = document.createElement('div');
+                inner.className = type === 'entity' ? `inner c${colorIdx}` : `t-inner tc${colorIdx}`;
+                if (type === 'entity') {
+                    inner.innerHTML = `${ARROW_SVG}<span class="target-lock-dot">✓</span>`;
+                    inner.querySelector('.arrow-icon').style.transform = `rotate(${obj.angle || 0}deg)`;
+                }
+                w.appendChild(inner);
+                playArea.appendChild(w);
+            };
+            mk('target', target);
+            mk('entity', playerPos);
+        }
+
+        function syncMirrorBoardPositions() {
+            const tDom = document.getElementById('mtop-entity-0');
+            const bDom = document.getElementById('mbot-entity-0');
+            if (tDom) {
+                tDom.style.transform = getMirrorTransform(mirrorState.top);
+                tDom.querySelector('.arrow-icon').style.transform = `rotate(${mirrorState.top.angle}deg)`;
+                const tOn = mirrorState.top.x === mirrorConfig.top.target.x && mirrorState.top.y === mirrorConfig.top.target.y;
+                tDom.querySelector('.inner').classList.toggle('on-target', tOn);
+            }
+            if (bDom) {
+                bDom.style.transform = getMirrorTransform(mirrorState.bottom);
+                bDom.querySelector('.arrow-icon').style.transform = `rotate(${mirrorState.bottom.angle}deg)`;
+                const bOn = mirrorState.bottom.x === mirrorConfig.bottom.target.x && mirrorState.bottom.y === mirrorConfig.bottom.target.y;
+                bDom.querySelector('.inner').classList.toggle('on-target', bOn);
+            }
+        }
+
+        function updateMirrorHud() {
+            const elLvl = document.getElementById('mirror-lvl-display');
+            const elPar = document.getElementById('mirror-par-display');
+            const elSteps = document.getElementById('mirror-steps-display');
+            const elHintBtn = document.getElementById('btn-mirror-hint');
+            if (elLvl) elLvl.innerText = mirrorLvl;
+            if (elPar) elPar.innerText = mirrorConfig?.minSteps || 0;
+            if (elSteps) {
+                elSteps.innerText = mirrorStepsLeft;
+                elSteps.classList.toggle('danger-pulse', mirrorStepsLeft <= 2);
+            }
+            if (elHintBtn) {
+                const bal = Math.max(0, Number(window.hintBalance || 0));
+                elHintBtn.innerHTML = `💡 HINT <span id="mirror-hint-count" class="ml-1.5 inline-flex min-w-5 h-5 px-1 items-center justify-center rounded-full ${bal > 0 ? 'bg-[#EC7D74]' : 'bg-[#B4AC9E]'} text-white text-[10px]">${bal}</span>`;
+                elHintBtn.style.opacity = bal === 0 ? '0.68' : '1';
+                elHintBtn.style.color = bal === 0 ? 'var(--ink-muted)' : 'var(--c1-deep)';
+            }
+        }
+
+        window.startMirrorLevel = function(n = window.mirrorHighestLvl, showGuideToast = false) {
+            SFX.click();
+            mirrorLvl = n;
+            closeModal();
+            if (window.__PARADOX_ENGINE__?.generateMirrorLevel) {
+                mirrorConfig = window.__PARADOX_ENGINE__.generateMirrorLevel({ lvl: mirrorLvl });
+            } else {
+                window.showToast('Engine Cermin sedang dimuat...');
+                return;
+            }
+            mirrorResetState();
+            window.switchScreen('mirror');
+            if (showGuideToast) {
+                setTimeout(() => window.showMirrorGuide(), 260);
+            }
+        };
+
+        function mirrorResetState() {
+            mirrorState = {
+                top: { ...mirrorConfig.top.start, angle: 0 },
+                bottom: { ...mirrorConfig.bottom.start, angle: 180 }
+            };
+            mirrorStepsLeft = mirrorConfig.minSteps;
+            mirrorHistory = [];
+            mirrorMoving = false;
+            mirrorUsed = { undo: false, hint: false };
+            buildMirrorBoardDOM('mtop', mirrorConfig.top.walls, mirrorConfig.top.target, mirrorState.top, 0);
+            buildMirrorBoardDOM('mbot', mirrorConfig.bottom.walls, mirrorConfig.bottom.target, mirrorState.bottom, 1);
+            syncMirrorBoardPositions();
+            updateMirrorHud();
+        }
+
+        window.mirrorRestart = function() { SFX.click(); closeModal(); mirrorResetState(); };
+
+        window.mirrorUndo = function() {
+            SFX.click();
+            if (mirrorHistory.length === 0 || mirrorMoving) return;
+            mirrorUsed.undo = true;
+            const prev = mirrorHistory.pop();
+            mirrorState = prev.state;
+            mirrorStepsLeft = prev.stepsLeft;
+            syncMirrorBoardPositions();
+            updateMirrorHud();
+        };
+
+        window.showMirrorGuide = function() {
+            SFX.click();
+            window.showToast('🪞 Swipe 4-arah: blok meluncur sampai tembok! Papan bawah bergerak TERBALIK dari papan atas.');
+        };
+
+        window.mirrorShowHint = function() {
+            SFX.click();
+            if (Number(window.hintBalance || 0) <= 0) {
+                window.showToast(`Hint habis! Dapat +1 Hint tiap ${HINT_REWARD_LOSSES} kali gagal.`);
+                return;
+            }
+            if (!mirrorConfig || !window.__PARADOX_ENGINE__?.solveMirror) return;
+            const sol = window.__PARADOX_ENGINE__.solveMirror(
+                mirrorState.top,
+                mirrorState.bottom,
+                mirrorConfig.top.walls,
+                mirrorConfig.bottom.walls,
+                mirrorConfig.top.target,
+                mirrorConfig.bottom.target,
+                Math.max(1, mirrorStepsLeft)
+            );
+            if (!sol || sol.length === 0) {
+                window.showToast('Jalur sekarang sudah tidak cukup langkah—tekan UNDO atau RESET!');
+                return;
+            }
+            window.hintBalance = Math.max(0, Number(window.hintBalance) - 1);
+            saveLocalAccount();
+            mirrorUsed.hint = true;
+            updateMirrorHud();
+
+            const m = sol[0];
+            const dirName = m.dx === 1 ? 'KANAN →' : m.dx === -1 ? 'KIRI ←' : m.dy === 1 ? 'BAWAH ↓' : 'ATAS ↑';
+            const topAng = Math.atan2(m.dy, m.dx) * 180 / Math.PI;
+            const botAng = Math.atan2(-m.dy, -m.dx) * 180 / Math.PI;
+            const tDom = document.getElementById('mtop-entity-0');
+            const bDom = document.getElementById('mbot-entity-0');
+            if (tDom) tDom.querySelector('.arrow-icon').style.transform = `rotate(${topAng}deg)`;
+            if (bDom) bDom.querySelector('.arrow-icon').style.transform = `rotate(${botAng}deg)`;
+            window.showToast(`💡 Hint Cermin: Swipe ${dirName}`);
+        };
+
+        function mirrorMove(dx, dy) {
+            if (mirrorMoving || !mirrorConfig || mirrorStepsLeft <= 0 || document.getElementById('modal').classList.contains('active')) return;
+            const sim = window.__PARADOX_ENGINE__?.simulateMirrorSlide;
+            if (!sim) return;
+
+            const nTop = sim(mirrorState.top, dx, dy, mirrorConfig.top.walls);
+            const nBot = sim(mirrorState.bottom, -dx, -dy, mirrorConfig.bottom.walls);
+            const topMoved = nTop.x !== mirrorState.top.x || nTop.y !== mirrorState.top.y;
+            const botMoved = nBot.x !== mirrorState.bottom.x || nBot.y !== mirrorState.bottom.y;
+
+            if (!topMoved && !botMoved) {
+                SFX.error();
+                ['mirror-card-top', 'mirror-card-bottom'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+                });
+                return;
+            }
+
+            SFX.swipe();
+            if (!topMoved || !botMoved) setTimeout(() => SFX.bump(), 60);
+
+            mirrorHistory.push({
+                state: { top: { ...mirrorState.top }, bottom: { ...mirrorState.bottom } },
+                stepsLeft: mirrorStepsLeft
+            });
+
+            const topAng = Math.atan2(dy, dx) * 180 / Math.PI;
+            const botAng = Math.atan2(-dy, -dx) * 180 / Math.PI;
+            mirrorState = {
+                top: { ...nTop, angle: topAng },
+                bottom: { ...nBot, angle: botAng }
+            };
+            mirrorStepsLeft--;
+            syncMirrorBoardPositions();
+            updateMirrorHud();
+
+            if (!topMoved) nudgeBlockedEntity('mtop', 0, dx, dy);
+            if (!botMoved) nudgeBlockedEntity('mbot', 0, -dx, -dy);
+
+            const tWin = nTop.x === mirrorConfig.top.target.x && nTop.y === mirrorConfig.top.target.y;
+            const bWin = nBot.x === mirrorConfig.bottom.target.x && nBot.y === mirrorConfig.bottom.target.y;
+            if (tWin || bWin) setTimeout(() => SFX.lock(), 110);
+
+            mirrorMoving = true;
+            setTimeout(() => {
+                mirrorMoving = false;
+                if (tWin && bWin) handleMirrorWin();
+                else if (mirrorStepsLeft <= 0) handleMirrorLose();
+            }, 240);
+        }
+
+        function handleMirrorWin() {
+            SFX.win();
+            failCount = 0;
+            let stars = 3;
+            if (mirrorUsed.hint) stars = 1;
+            else if (mirrorUsed.undo) stars = 2;
+            currentStarsGained = stars;
+
+            const prev = window.mirrorCompletedLevels[mirrorLvl];
+            if (!prev || stars > prev.stars) {
+                const delta = stars - (prev?.stars || 0);
+                window.mirrorCompletedLevels[mirrorLvl] = { stars, steps: mirrorConfig.minSteps };
+                window.totalStars = (window.totalStars || 0) + delta;
+                window.totalSteps = (window.totalSteps || 0) + mirrorConfig.minSteps;
+            }
+            if (mirrorLvl >= window.mirrorHighestLvl) window.mirrorHighestLvl = mirrorLvl + 1;
+            saveMirrorAccount();
+            saveLocalAccount();
+            if (window.syncScoreToCloud) window.syncScoreToCloud();
+
+            confetti({ particleCount: 110, spread: 85, origin: { y: 0.55 }, colors: COLORS });
+            setTimeout(() => {
+                const m = document.getElementById('modal');
+                const t = document.getElementById('modal-title');
+                const d = document.getElementById('modal-desc');
+                const b = document.getElementById('modal-btn');
+                const sc = document.getElementById('stars-container');
+                const pb = document.getElementById('perfect-badge');
+                const sb = document.getElementById('modal-sunburst');
+                const btnShare = document.getElementById('modal-btn-share');
+
+                m.classList.add('active');
+                sb.classList.remove('hidden');
+                pb.classList.toggle('hidden', stars < 3);
+
+                const starSvg = (filled, idx) => `<svg class="w-10 h-10 star-pop" style="animation-delay:${idx * 110}ms; color:${filled ? '#EAB653' : '#E2DACD'}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+                sc.innerHTML = [0, 1, 2].map(i => starSvg(i < stars, i)).join('');
+                sc.style.opacity = 1;
+
+                t.innerText = 'CERMIN TEMBUS!';
+                t.style.color = 'var(--c2-deep)';
+                d.innerText = `Luar biasa! Dual-Board Cermin Level ${mirrorLvl} tuntas tepat ${mirrorConfig.minSteps} langkah!`;
+
+                b.innerText = 'CERMIN BERIKUTNYA ▶';
+                b.style.background = 'linear-gradient(135deg, #EC7D74, #6298EE)';
+                b.style.boxShadow = '0 4px 0 #3E6BB8';
+                b.onclick = () => { window.startMirrorLevel(mirrorLvl + 1); };
+
+                btnShare.classList.remove('hidden');
+                btnShare.style.background = 'linear-gradient(135deg, #54B894, #3B9C79)';
+                btnShare.style.color = '#FFFDF9';
+                btnShare.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>`;
+                btnShare.onclick = () => window.jorjiShareScore?.(`Cermin ${mirrorLvl}`, stars);
+            }, 340);
+        }
+
+        function handleMirrorLose() {
+            SFX.error();
+            failCount++;
+            let rewardText = '';
+            if (failCount % HINT_REWARD_LOSSES === 0 && Number(window.hintBalance || 0) < MAX_HINTS) {
+                window.hintBalance = Math.min(MAX_HINTS, Number(window.hintBalance || 0) + 1);
+                rewardText = '<br><b style="color:var(--c3-deep)">+1 Hint Bonus</b> karena terus mencoba!';
+                saveLocalAccount();
+            }
+            updateMirrorHud();
+
+            const m = document.getElementById('modal');
+            const t = document.getElementById('modal-title');
+            const d = document.getElementById('modal-desc');
+            const b = document.getElementById('modal-btn');
+            const sc = document.getElementById('stars-container');
+            const pb = document.getElementById('perfect-badge');
+            const sb = document.getElementById('modal-sunburst');
+            const btnShare = document.getElementById('modal-btn-share');
+
+            m.classList.add('active');
+            pb.classList.add('hidden');
+            sb.classList.add('hidden');
+            sc.style.opacity = 0;
+            sc.innerHTML = '';
+
+            t.innerText = 'KEHABISAN LANGKAH!';
+            t.style.color = 'var(--c1-deep)';
+            d.innerHTML = `Manfaatkan tembok untuk menahan satu papan agar posisinya sinkron.${rewardText}`;
+
+            b.innerText = 'COBA LAGI';
+            b.style.background = 'linear-gradient(135deg, #EC7D74, #D95F55)';
+            b.style.boxShadow = '0 4px 0 #B54942';
+            b.onclick = () => { window.mirrorRestart(); };
+
+            btnShare.classList.remove('hidden');
+            btnShare.style.background = 'var(--bg-recess)';
+            btnShare.style.color = 'var(--ink-primary)';
+            btnShare.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>`;
+            btnShare.onclick = () => { closeModal(); window.mirrorUndo(); };
+        }
+
+        // =========================================================================
         // 🕹️ INPUT LISTENERS (LIVE DRAG PREVIEW · TOUCH, MOUSE & KEYBOARD!)
         // =========================================================================
         let tsX = 0, tsY = 0;
@@ -2072,17 +2675,33 @@
             return { sdx: Math.round(Math.cos(rad)), sdy: Math.round(Math.sin(rad)) };
         }
 
-        function updateLiveDragPreview(dx, dy) {
-            const inGame = !screens.game.classList.contains('hidden-screen') && !isMoving && !document.getElementById('modal').classList.contains('active');
+        function snapCardinal(dx, dy) {
+            if (Math.abs(dx) >= Math.abs(dy)) return { sdx: dx > 0 ? 1 : -1, sdy: 0 };
+            return { sdx: 0, sdy: dy > 0 ? 1 : -1 };
+        }
 
-            if (!inGame || Math.hypot(dx, dy) < 18) {
+        function updateLiveDragPreview(dx, dy) {
+            const modalOpen = document.getElementById('modal').classList.contains('active');
+            const inGame = !screens.game.classList.contains('hidden-screen') && !isMoving && !modalOpen;
+            const inMirror = !screens.mirror.classList.contains('hidden-screen') && !mirrorMoving && !modalOpen;
+
+            if ((!inGame && !inMirror) || Math.hypot(dx, dy) < 18) {
                 if (previewActive) clearLiveDragPreview();
                 return;
             }
 
-            const { sdx, sdy } = snapDirection(dx, dy);
             previewActive = true;
 
+            if (inMirror) {
+                const { sdx, sdy } = snapCardinal(dx, dy);
+                const tDom = document.getElementById('mtop-entity-0');
+                const bDom = document.getElementById('mbot-entity-0');
+                if (tDom) tDom.querySelector('.arrow-icon').style.transform = `rotate(${Math.atan2(sdy, sdx) * 180 / Math.PI}deg)`;
+                if (bDom) bDom.querySelector('.arrow-icon').style.transform = `rotate(${Math.atan2(-sdy, -sdx) * 180 / Math.PI}deg)`;
+                return;
+            }
+
+            const { sdx, sdy } = snapDirection(dx, dy);
             // Live-rotate every block's arrow to show its exact Paradox output vector (zero board obstruction!)
             for (let i = 0; i < state.entities.length; i++) {
                 const mapped = RULES[activeEntityConfig[i].rule].calc(sdx, sdy);
@@ -2099,12 +2718,20 @@
                     const dom = document.getElementById(`game-entity-${i}`);
                     if (dom) dom.querySelector('.arrow-icon').style.transform = `rotate(${state.entities[i].angle}deg)`;
                 }
+                if (!screens.mirror.classList.contains('hidden-screen')) {
+                    syncMirrorBoardPositions();
+                }
             }
         }
 
         function commitDragGesture(dx, dy) {
             if (Math.hypot(dx, dy) > 26) {
                 clearLiveDragPreview(false);
+                if (!screens.mirror.classList.contains('hidden-screen')) {
+                    const { sdx, sdy } = snapCardinal(dx, dy);
+                    mirrorMove(sdx, sdy);
+                    return;
+                }
                 const { sdx, sdy } = snapDirection(dx, dy);
                 if (isTutorialMode && tutStep < TUTORIAL_DATA.moves.length) {
                     const expected = TUTORIAL_DATA.moves[tutStep];
@@ -2135,7 +2762,7 @@
         }, {passive: false});
 
         document.addEventListener('touchmove', e => {
-            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || isTutorialMode;
+            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || !screens.mirror.classList.contains('hidden-screen') || isTutorialMode;
             if (inActiveBoard && e.cancelable) e.preventDefault();
             if (window.isSwipeValid && e.touches.length > 0) {
                 updateLiveDragPreview(e.touches[0].clientX - tsX, e.touches[0].clientY - tsY);
@@ -2156,7 +2783,7 @@
         // Desktop Mouse Drag Support (matching touch ergonomics!)
         document.addEventListener('mousedown', e => {
             if (e.button !== 0 || e.target.closest('button, .btn-glass, .btn-tactile, .modal-content, select, input')) return;
-            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || isTutorialMode;
+            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || !screens.mirror.classList.contains('hidden-screen') || isTutorialMode;
             if (!inActiveBoard) return;
             isPointerDragging = true;
             tsX = e.clientX;
@@ -2185,6 +2812,10 @@
             else if(key === 'c' || key === '3') dir = [1, 1];
             if (!dir) return;
 
+            if (!screens.mirror.classList.contains('hidden-screen')) {
+                if (dir[0] === 0 || dir[1] === 0) mirrorMove(dir[0], dir[1]);
+                return;
+            }
             if (isTutorialMode && tutStep < TUTORIAL_DATA.moves.length) {
                 const expected = TUTORIAL_DATA.moves[tutStep];
                 if (dir[0] === expected.dx && dir[1] === expected.dy) window.executeTutorialMove();
@@ -2195,6 +2826,7 @@
             }
         });
 
+        syncModeSwitcherUI();
         window.addEventListener('load', () => {
             if (!screens.menu.classList.contains('hidden-screen')) window.fetchLeaderboard();
         });

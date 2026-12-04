@@ -1,7 +1,21 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { RULES, generateParadoxLevel, solveParadox } from './paradox-engine.js';
+import {
+  RULES,
+  generateParadoxLevel,
+  solveParadox,
+  generateMirrorLevel,
+  solveMirror,
+  simulateMirrorSlide,
+} from './paradox-engine.js';
 
-window.__PARADOX_ENGINE__ = { RULES, generateParadoxLevel, solveParadox };
+window.__PARADOX_ENGINE__ = {
+  RULES,
+  generateParadoxLevel,
+  solveParadox,
+  generateMirrorLevel,
+  solveMirror,
+  simulateMirrorSlide,
+};
 
 const SUPABASE_URL = 'https://subznresjngjzysicfiv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AwD4KZp4830rTbeE06fS-w_waGs6ts_';
@@ -143,7 +157,7 @@ window.jorjiBindBackButton = function (screenName) {
       } else {
         bb.hide?.();
       }
-    } else if (screenName === 'game' || screenName === 'forge' || screenName === 'tutorial') {
+    } else if (screenName === 'game' || screenName === 'mirror' || screenName === 'forge' || screenName === 'tutorial') {
       activeBackHandler = () => {
         if (screenName === 'tutorial' && window.stopTutorial) window.stopTutorial();
         else if (window.returnToMenu) window.returnToMenu();
