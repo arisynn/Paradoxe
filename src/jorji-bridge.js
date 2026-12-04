@@ -65,8 +65,8 @@ function initEcosystemIdentity() {
       tg.ready?.();
       tg.expand?.();
       tg.disableVerticalSwipes?.();
-      tg.setHeaderColor?.('#F0F4F8');
-      tg.setBackgroundColor?.('#F0F4F8');
+      tg.setHeaderColor?.('#FAF6F0');
+      tg.setBackgroundColor?.('#FAF6F0');
     } catch {}
 
     const u = tg.initDataUnsafe?.user;
