@@ -391,13 +391,13 @@
             50% { transform: scale(1.06); opacity: 1; }
         }
 
-        /* Live Swipe Vector Flash on Board */
+        /* Live Swipe Vector Flash & Drag Compass on Board */
         .swipe-feedback-ring {
             position: absolute;
             top: 50%; left: 50%;
             width: 74px; height: 74px;
             border-radius: 999px;
-            background: rgba(255, 253, 249, 0.9);
+            background: rgba(255, 253, 249, 0.92);
             border: 2px solid rgba(126, 120, 232, 0.35);
             box-shadow: 0 10px 26px rgba(74, 60, 48, 0.16);
             display: flex;
@@ -410,12 +410,107 @@
             transform: translate(-50%, -50%) scale(0.65);
         }
         .swipe-feedback-ring.flash {
-            animation: swipeFlash 0.42s var(--spring) forwards;
+            animation: swipeFlash 0.38s var(--spring) forwards;
         }
         @keyframes swipeFlash {
-            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
             30% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.04); }
-            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
+        }
+
+        .drag-compass {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 82px; height: 82px;
+            border-radius: 999px;
+            background: rgba(255, 253, 249, 0.88);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(126, 120, 232, 0.48);
+            box-shadow: 0 12px 28px rgba(74, 60, 48, 0.18), 0 0 0 6px rgba(126, 120, 232, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--lavender);
+            pointer-events: none;
+            z-index: 46;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.72);
+            transition: opacity 0.16s ease, transform 0.22s var(--spring);
+        }
+        .drag-compass.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .drag-compass-arrow {
+            width: 38px; height: 38px;
+            transition: transform 0.14s var(--spring);
+        }
+
+        /* Silk Motion Trail & Target-Lock Celebration Ripple */
+        .motion-trail {
+            position: absolute;
+            top: 0; left: 0;
+            width: calc((100% - 28px) / 5);
+            height: calc((100% - 28px) / 5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 12;
+        }
+        .motion-trail-dot {
+            width: 54%;
+            height: 54%;
+            border-radius: 12px;
+            opacity: 0.42;
+            animation: trailFade 0.34s ease-out forwards;
+        }
+        @keyframes trailFade {
+            0% { transform: scale(0.95); opacity: 0.42; }
+            100% { transform: scale(0.42); opacity: 0; }
+        }
+
+        .lock-ripple {
+            position: absolute;
+            top: 0; left: 0;
+            width: calc((100% - 28px) / 5);
+            height: calc((100% - 28px) / 5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 18;
+        }
+        .lock-ripple-ring {
+            width: 82%;
+            height: 82%;
+            border-radius: 50%;
+            border: 3px solid #EAB653;
+            animation: rippleExpand 0.55s ease-out forwards;
+        }
+        @keyframes rippleExpand {
+            0% { transform: scale(0.72); opacity: 0.95; }
+            100% { transform: scale(1.48); opacity: 0; }
+        }
+
+        /* Joined Dual-Metric Header Pill */
+        .hud-pill-pair {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-surface);
+            border: 1.5px solid rgba(110, 105, 127, 0.11);
+            box-shadow: var(--shadow-card);
+            border-radius: 16px;
+            padding: 4px 2px;
+        }
+        .hud-pill-cell {
+            padding: 2px 9px;
+            text-align: center;
+        }
+        .hud-pill-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(110, 105, 127, 0.14);
         }
 
         /* Hint Motion-Graphic Overlay */
@@ -740,7 +835,7 @@
             <!-- Player Passport Bar -->
             <div class="porcelain-card w-full px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <img id="player-avatar-img" class="hidden w-9 h-9 rounded-xl object-cover border-2 border-white shadow-sm shrink-0" alt="" onerror="this.classList.add('hidden'); document.getElementById('player-avatar-fallback')?.classList.remove('hidden');" />
+                    <img id="player-avatar-img" class="hidden w-9 h-9 rounded-xl object-cover border-2 border-white shadow-sm shrink-0" alt="" onload="if(this.naturalWidth<=2){this.classList.add('hidden');document.getElementById('player-avatar-fallback')?.classList.remove('hidden');}" onerror="this.classList.add('hidden'); document.getElementById('player-avatar-fallback')?.classList.remove('hidden');" />
                     <div id="player-avatar-fallback" class="w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-sm text-white shrink-0" style="background: linear-gradient(135deg, #7E78E8, #6298EE)">P</div>
                     <div class="min-w-0">
                         <div id="player-name-display" class="font-display font-bold text-[15px] leading-tight truncate" style="color: var(--ink-primary)">Kamu</div>
@@ -863,13 +958,16 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <div class="porcelain-card !rounded-2xl px-2.5 py-1.5 text-center min-w-[46px]">
-                        <div class="text-[9px] font-extrabold uppercase leading-none" style="color: var(--ink-muted)">Par</div>
-                        <div id="par-display" class="font-display text-base font-bold leading-tight" style="color: var(--c3-deep)">0</div>
-                    </div>
-                    <div class="porcelain-card !rounded-2xl px-2.5 py-1.5 text-center min-w-[54px]">
-                        <div class="text-[9px] font-extrabold uppercase leading-none" style="color: var(--ink-muted)">Gerak</div>
-                        <div id="step-display" class="font-display text-base font-bold leading-tight transition-colors" style="color: var(--c2-deep)">0/0</div>
+                    <div class="hud-pill-pair">
+                        <div class="hud-pill-cell">
+                            <div class="text-[8.5px] font-extrabold uppercase leading-none" style="color: var(--ink-muted)">Par</div>
+                            <div id="par-display" class="font-display text-[15px] font-bold leading-tight" style="color: var(--c3-deep)">0</div>
+                        </div>
+                        <div class="hud-pill-divider"></div>
+                        <div class="hud-pill-cell">
+                            <div class="text-[8.5px] font-extrabold uppercase leading-none" style="color: var(--ink-muted)">Gerak</div>
+                            <div id="step-display" class="font-display text-[15px] font-bold leading-tight transition-colors" style="color: var(--c2-deep)">0/0</div>
+                        </div>
                     </div>
                     <button onclick="startTutorial()" class="btn-glass w-9 h-9 rounded-xl flex items-center justify-center font-display font-bold text-sm" style="color: #9A6608; background: #FFF6DC; border-color: #F3CC74" title="Cara Main">?</button>
                 </div>
@@ -886,6 +984,10 @@
             <div class="play-area">
                 <div id="game-play-area" class="board-stage-inner">
                     <div id="game-grid-bg" class="grid-bg"></div>
+                    <!-- Live Drag-Preview 8-Way Compass -->
+                    <div id="drag-compass" class="drag-compass" aria-hidden="true">
+                        <svg id="drag-compass-arrow" class="drag-compass-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </div>
                     <!-- Live Swipe Vector Pulse -->
                     <div id="swipe-feedback-ring" class="swipe-feedback-ring">
                         <svg id="swipe-feedback-arrow" class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2" d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -993,7 +1095,10 @@
         <div class="modal-content !max-w-[360px] !p-5">
             <div class="flex justify-between items-center mb-4">
                 <div class="text-left">
-                    <h2 class="font-display text-2xl font-bold leading-none" style="color: var(--ink-primary)">Pilih Level</h2>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display text-2xl font-bold leading-none" style="color: var(--ink-primary)">Pilih Level</h2>
+                        <span id="modal-total-stars" class="px-2 py-0.5 rounded-lg text-[11px] font-black" style="background: var(--c4-soft); color: var(--c4-deep)">⭐ 0</span>
+                    </div>
                     <p class="text-[11px] font-bold mt-0.5" style="color: var(--ink-secondary)">8 Arsitektur &amp; 7 Aturan Paradox</p>
                 </div>
                 <button onclick="closeLevelSelect()" class="btn-glass w-9 h-9 rounded-xl flex items-center justify-center" style="color: var(--ink-secondary)">
@@ -1092,13 +1197,13 @@
             }
             const avgHints = players.reduce((acc, p) => acc + (p.totalHints || 0), 0) / (players.length || 1);
 
-            lbList.innerHTML = players.map((p, i) => {
+            const rowsHtml = players.map((p, i) => {
                 const isShame = p.totalHints > 5 && p.totalHints > avgHints * 1.5;
                 const shameTag = isShame ? `<span class="ml-1 text-[8px] px-1.5 py-0.5 rounded-md font-extrabold" style="background: var(--c1-soft); color: var(--c1-deep)">Hint</span>` : '';
                 const safeName = escapeHtml(p.name || 'Player');
                 const rankBg = i === 0 ? 'background:#FEF08A;color:#854D0E' : i === 1 ? 'background:#E5E7EB;color:#374151' : i === 2 ? 'background:#FED7AA;color:#9A3412' : 'background:var(--bg-recess);color:var(--ink-secondary)';
                 const avatarHtml = p.avatarUrl
-                    ? `<img src="${escapeHtml(p.avatarUrl)}" alt="" class="w-6 h-6 rounded-lg object-cover border border-white shadow-sm shrink-0" onerror="window.fallbackAvatar(this, '${escapeHtml(safeName.charAt(0).toUpperCase())}')" />`
+                    ? `<img src="${escapeHtml(p.avatarUrl)}" alt="" class="w-6 h-6 rounded-lg object-cover border border-white shadow-sm shrink-0" onload="if(this.naturalWidth<=2)window.fallbackAvatar(this,'${escapeHtml(safeName.charAt(0).toUpperCase())}')" onerror="window.fallbackAvatar(this, '${escapeHtml(safeName.charAt(0).toUpperCase())}')" />`
                     : `<span class="w-6 h-6 rounded-lg text-[10px] font-black flex items-center justify-center shrink-0" style="background:var(--c2-soft);color:var(--c2-deep)">${safeName.charAt(0).toUpperCase()}</span>`;
 
                 return `
@@ -1114,6 +1219,10 @@
                     <span class="font-display font-bold text-[11px] px-2.5 py-1 rounded-xl shrink-0" style="background: var(--c2-soft); color: var(--c2-deep)">Lv.${p.level}</span>
                 </div>`;
             }).join('');
+            const footerHint = players.length < 4
+                ? `<div class="text-center text-[10px] font-bold pt-1.5" style="color: var(--ink-muted)">Tembus level tertinggi &amp; tantang teman di @JorjiGameBot!</div>`
+                : '';
+            lbList.innerHTML = rowsHtml + footerHint;
         }
 
         // =========================================================================
@@ -1188,13 +1297,18 @@
         window.saveLocalAccount = saveLocalAccount;
 
         const RULES = {
-            normal: { name: "Normal (Lurus)", short: "Lurus", glyph: "→", calc: (dx, dy) => ({x: dx, y: dy}) },
-            reverse: { name: "Reverse (Mundur)", short: "Mundur", glyph: "⇄", calc: (dx, dy) => ({x: -dx, y: -dy}) },
-            rotateRight: { name: "Belok Kanan 90°", short: "Kanan 90°", glyph: "↱", calc: (dx, dy) => ({x: -dy, y: dx}) },
-            rotateLeft: { name: "Belok Kiri 90°", short: "Kiri 90°", glyph: "↰", calc: (dx, dy) => ({x: dy, y: -dx}) },
-            mirrorX: { name: "Cermin Kiri↔Kanan", short: "Cermin X", glyph: "⇆", calc: (dx, dy) => ({x: -dx, y: dy}) },
-            mirrorY: { name: "Cermin Atas↔Bawah", short: "Cermin Y", glyph: "⇅", calc: (dx, dy) => ({x: dx, y: -dy}) },
-            diagFlip: { name: "Tukar Sumbu (X↔Y)", short: "Tukar X↔Y", glyph: "⤢", calc: (dx, dy) => ({x: dy, y: dx}) }
+            normal: { name: "Normal (Lurus)", short: "Lurus", glyph: "→", help: "Lurus: bergerak persis mengikuti arah swipe kamu.", calc: (dx, dy) => ({x: dx, y: dy}) },
+            reverse: { name: "Reverse (Mundur)", short: "Mundur", glyph: "⇄", help: "Mundur: bergerak berlawanan 180° dari arah swipe.", calc: (dx, dy) => ({x: -dx, y: -dy}) },
+            rotateRight: { name: "Belok Kanan 90°", short: "Kanan 90°", glyph: "↱", help: "Kanan 90°: arah swipe diputar 90° searah jarum jam.", calc: (dx, dy) => ({x: -dy, y: dx}) },
+            rotateLeft: { name: "Belok Kiri 90°", short: "Kiri 90°", glyph: "↰", help: "Kiri 90°: arah swipe diputar 90° berlawanan jarum jam.", calc: (dx, dy) => ({x: dy, y: -dx}) },
+            mirrorX: { name: "Cermin Kiri↔Kanan", short: "Cermin X", glyph: "⇆", help: "Cermin X: kiri↔kanan dibalik, atas/bawah tetap normal.", calc: (dx, dy) => ({x: -dx, y: dy}) },
+            mirrorY: { name: "Cermin Atas↔Bawah", short: "Cermin Y", glyph: "⇅", help: "Cermin Y: atas↔bawah dibalik, kiri/kanan tetap normal.", calc: (dx, dy) => ({x: dx, y: -dy}) },
+            diagFlip: { name: "Tukar Sumbu (X↔Y)", short: "Tukar X↔Y", glyph: "⤢", help: "Tukar X↔Y: gerak kanan/kiri dan atas/bawah saling bertukar!", calc: (dx, dy) => ({x: dy, y: dx}) }
+        };
+        window.showRuleTip = function(ruleKey) {
+            SFX.click();
+            const r = RULES[ruleKey];
+            if (r?.help) window.showToast(r.help);
         };
 
         let defaultEntities = [ { rule: 'normal' }, { rule: 'reverse' }, { rule: 'rotateRight' } ];
@@ -1234,6 +1348,7 @@
             },
             click: function() { this.init(); this.playTone(620, 'triangle', 0.05, 0.045); this.vibrate(8); },
             swipe: function() { this.init(); this.playTone(340, 'sine', 0.09, 0.035); this.vibrate(12); },
+            bump: function() { this.init(); this.playTone(165, 'triangle', 0.065, 0.04); },
             lock: function() { this.init(); this.playTone(760, 'sine', 0.11, 0.045); },
             error: function() { this.init(); this.playTone(170, 'sawtooth', 0.16, 0.045); this.vibrate([25, 40, 25]); },
             win: function() { this.init(); [523, 659, 784, 1046].forEach((f,i) => setTimeout(() => this.playTone(f,'triangle',0.22, 0.06), i*95)); this.vibrate([40, 40, 80]); }
@@ -1281,6 +1396,8 @@
         window.continueGame = () => window.promptName(() => playLevel(window.highestLvl));
         window.openLevelSelect = () => window.promptName(() => {
             SFX.click();
+            const elModStars = document.getElementById('modal-total-stars');
+            if (elModStars) elModStars.innerText = `⭐ ${window.totalStars || 0}`;
             const grid = document.getElementById('level-grid');
             grid.innerHTML = '';
             let maxDisplay = Math.max(12, Math.ceil(window.highestLvl / 4) * 4);
@@ -1537,10 +1654,10 @@
             container.innerHTML = activeEntityConfig.map((ent, i) => {
                 const r = RULES[ent.rule] || RULES.normal;
                 const label = activeEntityConfig.length >= 4 ? (r.short || r.name) : r.short;
-                return `<div class="rule-pill">
+                return `<button type="button" onclick="showRuleTip('${ent.rule}')" class="rule-pill cursor-pointer active:scale-95">
                     <div class="w-5 h-5 rounded-lg flex items-center justify-center text-white text-[11px] font-black shadow-sm" style="background: linear-gradient(135deg, var(--c${i+1}-light), var(--c${i+1}))">${r.glyph || '→'}</div>
                     <span class="leading-tight text-[10px] font-extrabold" style="color:var(--ink-primary)">${label}</span>
-                </div>`;
+                </button>`;
             }).join('');
 
             updateHintBtn();
@@ -1548,10 +1665,48 @@
             closeModal();
         }
 
+        function spawnMotionTrail(areaId, pos, colorIdx) {
+            const playArea = document.getElementById(`${areaId}-play-area`);
+            if (!playArea) return;
+            const tr = document.createElement('div');
+            tr.className = 'motion-trail';
+            tr.style.transform = getPerfectTransform(pos);
+            const dot = document.createElement('div');
+            dot.className = 'motion-trail-dot';
+            dot.style.background = COLORS[colorIdx % COLORS.length];
+            tr.appendChild(dot);
+            playArea.appendChild(tr);
+            setTimeout(() => tr.remove(), 360);
+        }
+
+        function spawnLockRipple(areaId, pos) {
+            const playArea = document.getElementById(`${areaId}-play-area`);
+            if (!playArea) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'lock-ripple';
+            wrap.style.transform = getPerfectTransform(pos);
+            wrap.innerHTML = '<div class="lock-ripple-ring"></div>';
+            playArea.appendChild(wrap);
+            setTimeout(() => wrap.remove(), 580);
+        }
+
+        function nudgeBlockedEntity(areaId, index, dx, dy) {
+            const dom = document.getElementById(`${areaId}-entity-${index}`);
+            const inner = dom?.querySelector('.inner');
+            if (!inner) return;
+            const baseTransform = inner.style.transform || '';
+            inner.style.transition = 'transform 0.1s ease-out';
+            inner.style.transform = `${baseTransform} translate(${dx * 5}px, ${dy * 5}px)`;
+            setTimeout(() => {
+                inner.style.transition = 'transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                inner.style.transform = baseTransform;
+            }, 95);
+        }
+
         window.move = function(dx, dy) {
             if (isMoving || isTutorialMode || document.getElementById('modal').classList.contains('active')) return;
 
-            let nextEntities = []; let moved = false; let newlyLocked = false;
+            let nextEntities = []; let moved = false; let newlyLockedPositions = []; let bumpedIndices = []; let movedOrigins = [];
             for(let i=0; i<state.entities.length; i++) {
                 let mappedMove = RULES[activeEntityConfig[i].rule].calc(dx, dy);
                 let targetAngle = Math.atan2(mappedMove.y, mappedMove.x) * 180 / Math.PI;
@@ -1559,7 +1714,12 @@
                 nextEntities.push({...nPos, angle: targetAngle});
                 if(nPos.x !== state.entities[i].x || nPos.y !== state.entities[i].y) {
                     moved = true;
-                    if (nPos.x === config.targets[i].x && nPos.y === config.targets[i].y) newlyLocked = true;
+                    movedOrigins.push({ idx: i, pos: { x: state.entities[i].x, y: state.entities[i].y } });
+                    if (nPos.x === config.targets[i].x && nPos.y === config.targets[i].y) {
+                        newlyLockedPositions.push({ x: nPos.x, y: nPos.y });
+                    }
+                } else {
+                    bumpedIndices.push({ idx: i, dx: mappedMove.x, dy: mappedMove.y });
                 }
             }
 
@@ -1573,9 +1733,12 @@
             }
 
             SFX.swipe();
-            if (newlyLocked) setTimeout(() => SFX.lock(), 120);
+            if (bumpedIndices.length > 0) setTimeout(() => SFX.bump(), 55);
+            if (newlyLockedPositions.length > 0) setTimeout(() => SFX.lock(), 130);
             flashSwipeIndicator(dx, dy);
             hideHintOverlay();
+
+            movedOrigins.forEach(o => spawnMotionTrail('game', o.pos, o.idx));
 
             history.push(JSON.parse(JSON.stringify(state)));
             state.entities = nextEntities;
@@ -1589,6 +1752,8 @@
                 }
             }
             updateOverlaps(state.entities, 'game', config.targets);
+            bumpedIndices.forEach(b => nudgeBlockedEntity('game', b.idx, b.dx, b.dy));
+            newlyLockedPositions.forEach(pos => setTimeout(() => spawnLockRipple('game', pos), 140));
             updateStepBudgetUI();
 
             isMoving = true;
@@ -1907,6 +2072,14 @@
                 swipeTrack.style.transform = `rotate(${angle}deg)`;
                 inputArrow.style.transform = `rotate(${angle}deg)`;
 
+                // Pre-orient each tutorial block arrow to visually preview this step's rule transform!
+                TUTORIAL_DATA.rules.forEach((rKey, i) => {
+                    const mapped = RULES[rKey].calc(m.dx, m.dy);
+                    const bAngle = Math.atan2(mapped.y, mapped.x) * 180 / Math.PI;
+                    const dom = document.getElementById(`tut-entity-${i}`);
+                    if (dom) dom.querySelector('.arrow-icon').style.transform = `rotate(${bAngle}deg)`;
+                });
+
                 // Live visual rule transform chips (shows exact output vector for each block!)
                 ruleStrip.innerHTML = TUTORIAL_DATA.rules.map((rKey, i) => {
                     const mapped = RULES[rKey].calc(m.dx, m.dy);
@@ -1959,35 +2132,61 @@
         window.stopTutorial = function() { SFX.click(); isTutorialMode = false; window.switchScreen('menu'); };
 
         // =========================================================================
-        // 🕹️ INPUT LISTENERS (TOUCH & KEYBOARD — WORKS IN GAME & TUTORIAL!)
+        // 🕹️ INPUT LISTENERS (LIVE DRAG PREVIEW · TOUCH, MOUSE & KEYBOARD!)
         // =========================================================================
         let tsX = 0, tsY = 0;
+        let isPointerDragging = false;
+        let previewActive = false;
 
-        document.addEventListener('touchstart', e => {
-            if (e.target.closest('button, .btn-glass, .btn-tactile, .modal-content, select, input')) {
-                window.isSwipeValid = false;
+        function snapDirection(dx, dy) {
+            const rad = Math.round(Math.atan2(dy, dx) * 180 / Math.PI / 45) * 45 * Math.PI / 180;
+            return { sdx: Math.round(Math.cos(rad)), sdy: Math.round(Math.sin(rad)) };
+        }
+
+        function updateLiveDragPreview(dx, dy) {
+            const inGame = !screens.game.classList.contains('hidden-screen') && !isMoving && !document.getElementById('modal').classList.contains('active');
+            const compass = document.getElementById('drag-compass');
+            const compassArrow = document.getElementById('drag-compass-arrow');
+
+            if (!inGame || Math.hypot(dx, dy) < 18) {
+                if (previewActive) clearLiveDragPreview();
                 return;
             }
-            window.isSwipeValid = true;
-            tsX = e.touches[0].clientX;
-            tsY = e.touches[0].clientY;
-        }, {passive: false});
 
-        document.addEventListener('touchmove', e => {
-            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || isTutorialMode;
-            if(inActiveBoard && e.cancelable) e.preventDefault();
-        }, {passive: false});
+            const { sdx, sdy } = snapDirection(dx, dy);
+            const angle = Math.atan2(sdy, sdx) * 180 / Math.PI;
+            previewActive = true;
 
-        document.addEventListener('touchend', e => {
-            if(!window.isSwipeValid) return;
-            window.isSwipeValid = false;
-            let dx = e.changedTouches[0].clientX - tsX;
-            let dy = e.changedTouches[0].clientY - tsY;
-            if (Math.hypot(dx, dy) > 28) {
-                let rad = Math.round(Math.atan2(dy, dx) * 180 / Math.PI / 45) * 45 * Math.PI / 180;
-                const sdx = Math.round(Math.cos(rad));
-                const sdy = Math.round(Math.sin(rad));
+            if (compass && compassArrow) {
+                compass.classList.add('active');
+                compassArrow.style.transform = `rotate(${angle}deg)`;
+            }
 
+            // Live-rotate every block's arrow to show its exact Paradox output vector!
+            for (let i = 0; i < state.entities.length; i++) {
+                const mapped = RULES[activeEntityConfig[i].rule].calc(sdx, sdy);
+                const bAngle = Math.atan2(mapped.y, mapped.x) * 180 / Math.PI;
+                const dom = document.getElementById(`game-entity-${i}`);
+                if (dom) dom.querySelector('.arrow-icon').style.transform = `rotate(${bAngle}deg)`;
+            }
+        }
+
+        function clearLiveDragPreview(restoreAngles = true) {
+            previewActive = false;
+            const compass = document.getElementById('drag-compass');
+            if (compass) compass.classList.remove('active');
+            if (restoreAngles) {
+                for (let i = 0; i < state.entities.length; i++) {
+                    const dom = document.getElementById(`game-entity-${i}`);
+                    if (dom) dom.querySelector('.arrow-icon').style.transform = `rotate(${state.entities[i].angle}deg)`;
+                }
+            }
+        }
+
+        function commitDragGesture(dx, dy) {
+            if (Math.hypot(dx, dy) > 26) {
+                clearLiveDragPreview(false);
+                const { sdx, sdy } = snapDirection(dx, dy);
                 if (isTutorialMode && tutStep < TUTORIAL_DATA.moves.length) {
                     const expected = TUTORIAL_DATA.moves[tutStep];
                     if (sdx === expected.dx && sdy === expected.dy) {
@@ -2001,7 +2200,57 @@
                 if (!screens.game.classList.contains('hidden-screen')) {
                     window.move(sdx, sdy);
                 }
+            } else {
+                clearLiveDragPreview(true);
             }
+        }
+
+        document.addEventListener('touchstart', e => {
+            if (e.target.closest('button, .btn-glass, .btn-tactile, .modal-content, select, input')) {
+                window.isSwipeValid = false;
+                return;
+            }
+            window.isSwipeValid = true;
+            tsX = e.touches[0].clientX;
+            tsY = e.touches[0].clientY;
+        }, {passive: false});
+
+        document.addEventListener('touchmove', e => {
+            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || isTutorialMode;
+            if (inActiveBoard && e.cancelable) e.preventDefault();
+            if (window.isSwipeValid && e.touches.length > 0) {
+                updateLiveDragPreview(e.touches[0].clientX - tsX, e.touches[0].clientY - tsY);
+            }
+        }, {passive: false});
+
+        document.addEventListener('touchend', e => {
+            if (!window.isSwipeValid) return;
+            window.isSwipeValid = false;
+            commitDragGesture(e.changedTouches[0].clientX - tsX, e.changedTouches[0].clientY - tsY);
+        });
+
+        document.addEventListener('touchcancel', () => {
+            window.isSwipeValid = false;
+            clearLiveDragPreview(true);
+        });
+
+        // Desktop Mouse Drag Support (matching touch ergonomics!)
+        document.addEventListener('mousedown', e => {
+            if (e.button !== 0 || e.target.closest('button, .btn-glass, .btn-tactile, .modal-content, select, input')) return;
+            const inActiveBoard = !screens.game.classList.contains('hidden-screen') || isTutorialMode;
+            if (!inActiveBoard) return;
+            isPointerDragging = true;
+            tsX = e.clientX;
+            tsY = e.clientY;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!isPointerDragging) return;
+            updateLiveDragPreview(e.clientX - tsX, e.clientY - tsY);
+        });
+        document.addEventListener('mouseup', e => {
+            if (!isPointerDragging) return;
+            isPointerDragging = false;
+            commitDragGesture(e.clientX - tsX, e.clientY - tsY);
         });
 
         document.addEventListener('keydown', e => {
