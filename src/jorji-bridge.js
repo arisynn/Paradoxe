@@ -203,25 +203,41 @@ window.jorjiShareScore = function (lvl, stars) {
   );
 };
 
-window.jorjiFetchLeaderboard = async function () {
-  const { data, error } = await supabase
+window.jorjiFetchLeaderboard = async function (mode = 'paradox') {
+  const isMirror = mode === 'mirror';
+  let query = supabase
     .from('paradoxe_profiles')
-    .select('id, display_name, avatar_url, level, total_stars, total_steps, total_hints')
-    .order('level', { ascending: false })
-    .order('total_stars', { ascending: false })
-    .order('total_steps', { ascending: true })
-    .order('total_hints', { ascending: true })
-    .limit(10);
+    .select(
+      'id, display_name, avatar_url, level, classic_level, classic_stars, classic_steps, mirror_level, mirror_stars, mirror_steps, total_stars, total_steps, total_hints',
+    );
 
+  if (isMirror) {
+    query = query
+      .or('mirror_level.gt.1,mirror_stars.gt.0')
+      .order('mirror_level', { ascending: false })
+      .order('mirror_stars', { ascending: false })
+      .order('mirror_steps', { ascending: true })
+      .order('total_hints', { ascending: true });
+  } else {
+    query = query
+      .order('classic_level', { ascending: false })
+      .order('classic_stars', { ascending: false })
+      .order('classic_steps', { ascending: true })
+      .order('total_hints', { ascending: true });
+  }
+
+  const { data, error } = await query.limit(10);
   if (error || !data) throw new Error(error?.message || 'Gagal memuat klasemen');
+
   return data.map((p) => ({
     id: p.id,
     name: p.display_name,
     avatarUrl: p.avatar_url,
-    level: Number(p.level || 1),
-    totalStars: Number(p.total_stars || 0),
-    totalSteps: Number(p.total_steps || 0),
+    level: Number(isMirror ? (p.mirror_level || 1) : (p.classic_level || p.level || 1)),
+    totalStars: Number(isMirror ? (p.mirror_stars || 0) : (p.classic_stars ?? p.total_stars ?? 0)),
+    totalSteps: Number(isMirror ? (p.mirror_steps || 0) : (p.classic_steps ?? p.total_steps ?? 0)),
     totalHints: Number(p.total_hints || 0),
+    mode: isMirror ? 'mirror' : 'paradox',
   }));
 };
 
