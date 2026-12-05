@@ -1358,7 +1358,11 @@
             imgEl.replaceWith(span);
         };
 
-        let selectedLbMode = localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox';
+        let selectedLbMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase() === 'mirror'
+            ? 'mirror'
+            : (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase() === 'paradox'
+                ? 'paradox'
+                : (localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox');
 
         function syncLbTabsUI() {
             const tp = document.getElementById('lb-tab-paradox');
@@ -1478,7 +1482,12 @@
             window.completedLevels = {};
         }
         let lvl = window.highestLvl;
-        let selectedGameMode = localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox';
+        const urlParamsBoot = new URLSearchParams(window.location.search);
+        const qModeBoot = (urlParamsBoot.get('mode') || '').toLowerCase();
+        let selectedGameMode = qModeBoot === 'mirror' ? 'mirror' : qModeBoot === 'paradox' ? 'paradox' : (localStorage.getItem('pastel_active_mode_v1') === 'mirror' ? 'mirror' : 'paradox');
+        if (qModeBoot === 'mirror' || qModeBoot === 'paradox') {
+            try { localStorage.setItem('pastel_active_mode_v1', selectedGameMode); } catch {}
+        }
 
         function updateMenuStats() {
             const elLvl = document.getElementById('highest-lvl-display');
@@ -2914,7 +2923,18 @@
         });
 
         syncModeSwitcherUI();
+        syncLbTabsUI();
         window.addEventListener('load', () => {
+            if (urlParamsBoot.get('autostart') === '1') {
+                setTimeout(() => {
+                    if (selectedGameMode === 'mirror' && window.__PARADOX_ENGINE__?.generateMirrorLevel) {
+                        window.startMirrorLevel(window.highestLvl);
+                    } else if (selectedGameMode === 'paradox') {
+                        playLevel(window.highestLvl);
+                    }
+                }, 140);
+                return;
+            }
             if (!screens.menu.classList.contains('hidden-screen')) window.fetchLeaderboard();
         });
     </script>

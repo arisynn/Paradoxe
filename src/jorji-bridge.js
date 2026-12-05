@@ -116,7 +116,14 @@ function initEcosystemIdentity() {
     }
   }
 
-  return { isTelegram: Boolean(tg), tg, user, hubKey, hubReturnUrl, launchedFromHub };
+  if (user?.telegramId) {
+    hubKey = `tg-${user.telegramId}`;
+  }
+  const qMode = (params.get('mode') || '').toLowerCase();
+  const initialMode = qMode === 'mirror' ? 'mirror' : qMode === 'paradox' ? 'paradox' : null;
+  const autostart = params.get('autostart') === '1';
+
+  return { isTelegram: Boolean(tg), tg, user, hubKey, hubReturnUrl, launchedFromHub, initialMode, autostart };
 }
 
 const eco = initEcosystemIdentity();
